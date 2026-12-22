@@ -1,0 +1,1 @@
+const moonNode=document.querySelector('.universe-bg-moon');new IntersectionObserver((entries,o)=>{if(entries[0].isIntersecting){moonNode.style.setProperty('--moon','url(8f624353d5b8.webp)');o.disconnect()}},{rootMargin:'500px'}).observe(document.getElementById('universo'));

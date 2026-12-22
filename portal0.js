@@ -97,7 +97,7 @@ document.getElementById('fallbackLogo').src=document.querySelector('.brand img')
   {id:'cloud',name:'CLOUD',label:'Cloud',color:0x3de8ff,r:3.95,a:5.25,size:.4,desc:'Infraestructura cloud, redes, cómputo y servicios multinube.'}
  ];
  const selector=document.getElementById('planetSelector'),planetDetail=document.getElementById('planetDetail');let selected='engineering';function selectPlanet(id){const d=planetData.find(x=>x.id===id);if(!d)return;selected=id;planetDetail.innerHTML=`<span class="planet-kicker">0${planetData.indexOf(d)+1} / SELECTED PLANET</span><strong>${d.label}</strong><p>${d.desc}</p><a href="#detalle" class="planet-more">Explorar especialidad ↗</a>`;selector.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.planet===id));selectTopic(id);}
- selector.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{document.getElementById('universo')?.classList.add('universe-heading-dismissed');selectPlanet(b.dataset.planet)}));
+ selector.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{selectPlanet(b.dataset.planet)}));
 
 // Inicializador del universo 3D; se invoca cuando Three.js r128 ya está disponible.
 window.initJremUniverse=function(){
@@ -178,10 +178,10 @@ window.initJremUniverse=function(){
 
  const labels=document.getElementById('universeLabels');const labelEls={};planetData.forEach(d=>{const el=document.createElement('span');el.className='universe-label';el.textContent=d.name;labels.append(el);labelEls[d.id]=el;});
  const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();let down=null,dragging=false,rotX=-.28,rotY=0,targetX=-.28,targetY=0;
- const dismissUniverseHeading=()=>document.getElementById('universo')?.classList.add('universe-heading-dismissed');
- canvas.addEventListener('pointerdown',e=>{dismissUniverseHeading();down={x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY};dragging=true;canvas.setPointerCapture(e.pointerId)});
- canvas.addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-down.lastX,dy=e.clientY-down.lastY;if(Math.abs(e.clientX-down.x)+Math.abs(e.clientY-down.y)>5){dismissUniverseHeading();targetY+=dx*.006;targetX+=dy*.003;down.lastX=e.clientX;down.lastY=e.clientY;}});
- canvas.addEventListener('pointerup',e=>{if(!dragging)return;dragging=false;dismissUniverseHeading();const moved=down&&Math.hypot(e.clientX-down.x,e.clientY-down.y)>8;down=null;if(moved)return;const rect=canvas.getBoundingClientRect();pointer.x=((e.clientX-rect.left)/rect.width)*2-1;pointer.y=-((e.clientY-rect.top)/rect.height)*2+1;raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(planets.map(p=>p.mesh),false);if(hits.length)selectPlanet(hits[0].object.userData.planet.id);});
+
+ canvas.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY};dragging=true;canvas.setPointerCapture(e.pointerId)});
+ canvas.addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-down.lastX,dy=e.clientY-down.lastY;if(Math.abs(e.clientX-down.x)+Math.abs(e.clientY-down.y)>5){targetY+=dx*.006;targetX+=dy*.003;down.lastX=e.clientX;down.lastY=e.clientY;}});
+ canvas.addEventListener('pointerup',e=>{if(!dragging)return;dragging=false;const moved=down&&Math.hypot(e.clientX-down.x,e.clientY-down.y)>8;down=null;if(moved)return;const rect=canvas.getBoundingClientRect();pointer.x=((e.clientX-rect.left)/rect.width)*2-1;pointer.y=-((e.clientY-rect.top)/rect.height)*2+1;raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(planets.map(p=>p.mesh),false);if(hits.length)selectPlanet(hits[0].object.userData.planet.id);});
  canvas.addEventListener('pointercancel',()=>{dragging=false;down=null});
  function resize(){if(!jremPerf.allow3D)return;const w=canvas.clientWidth||600,h=canvas.clientHeight||420;renderer.setPixelRatio(Math.min(devicePixelRatio,jremPerf.settings.dpr));renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();coreCamera.aspect=w/h;coreCamera.position.z=w<700?24:23;coreCamera.updateProjectionMatrix();const step=jremPerf.settings.grid;if(step!==stride){stride=step;waveGeo.setIndex(gridIndices[step])}starGeo.setDrawRange(0,jremPerf.level==='ultra'?1150:jremPerf.level==='balanced'?575:0)}resize();new ResizeObserver(()=>{resize();wake()}).observe(canvas);addEventListener('jremquality',resize);
  const world=new THREE.Vector3();

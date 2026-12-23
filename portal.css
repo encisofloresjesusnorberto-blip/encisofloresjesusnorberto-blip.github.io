@@ -790,3 +790,25 @@ body.motion-paused #detalle-perfil .cv-engine-brand img{animation:none!important
 #detalle-perfil .cv-context-copy p{font-size:12px!important;line-height:1.35!important;max-width:52ch}
 #detalle-perfil .cv-explanation:before{margin-bottom:6px}
 }
+#ecosistema :is(.profile-main,.profile-person-copy,.info-copy,.info-copy p,.info-lead,.profile-specialty){text-align:center!important;text-wrap:balance}
+#ecosistema .info-copy>*{margin-inline:auto!important}
+#ecosistema .info-copy h2.info-lead{font-size:clamp(23px,2.65vw,44px)!important;line-height:1.12;margin-block:0 14px}
+#ecosistema .profile-contact{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:14px}
+#ecosistema .profile-contact .cv-download{padding:10px 12px;border:1px solid currentColor;border-radius:6px;font-size:13px;text-decoration:none}
+#detalle-perfil .cv-track-toggle{grid-template-columns:1.2fr 1fr 1.2fr .6fr}
+#detalle-perfil [data-cv-track=cert] b{display:inline-block;padding:1px 6px;border:1px solid currentColor;border-radius:20px;font-size:10px}
+#detalle-perfil[data-track-view=cert] :is(.cv-rail,.cv-counter,.cv-progress,.cv-chapter-name,#cv-jump),#detalle-perfil .cv-engine-shortcut>span:last-child{display:none!important}
+#detalle-perfil .cv-engine-shortcut{min-height:42px;display:flex;align-items:center;justify-content:center}
+#detalle-perfil .cv-case{border:1px solid var(--cv-border);background:var(--cv-soft);border-radius:9px;padding:clamp(9px,1.25vw,16px);font-size:clamp(12px,5.6cqw,15px);line-height:1.48;text-wrap:balance}
+#detalle-perfil .cv-case:before{display:block;content:'DEL CV';font-size:10px;letter-spacing:.17em;font-weight:700;color:var(--cv-muted);margin-bottom:6px}
+#detalle-perfil .cv-context-copy{flex-shrink:0}
+@media(max-width:760px){
+#detalle-perfil .cv-track-toggle{grid-template-columns:1fr 1fr;gap:2px}
+#detalle-perfil .cv-track-toggle button{font-size:11px;min-height:30px;padding:3px}
+#detalle-perfil .cv-case{font-size:12px;padding:6px}
+#detalle-perfil .cv-case:before{display:none}
+}
+@media(max-height:700px),(max-width:760px){
+#detalle-perfil[data-track-view=cert] .cv-cert{grid-template-columns:60px minmax(0,1fr);min-height:68px;padding:6px}
+#detalle-perfil[data-track-view=cert] .cv-cert :is(.cv-vendor,img,[data-cv-cert-art]){width:58px;height:55px;object-fit:contain}
+}

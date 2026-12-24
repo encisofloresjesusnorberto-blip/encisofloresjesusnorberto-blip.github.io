@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <title>JREM Data Guard Health · Vista preliminar</title>
+  <style>
+    :root {
+      --bg: #0a0e14;
+      --panel: #10161f;
+      --panel-2: #151c27;
+      --panel-3: #192230;
+      --border: #212b38;
+      --border-soft: #1a222d;
+      --text: #e7edf5;
+      --dim: #8a97a8;
+      --faint: #56616f;
+      --accent: #6c8cff;
+      --accent-soft: #88a5ff;
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --crit: #f87171;
+      --cyan: #48c6ef;
+      --violet: #9b8cff;
+      --shadow: 0 18px 42px rgba(0, 0, 0, .18);
+      --sans: "IBM Plex Sans", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --mono: "IBM Plex Mono", "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      min-width: 320px;
+      margin: 0;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 50% -20%, rgba(108, 140, 255, .08), transparent 34%),
+        var(--bg);
+      font-family: var(--sans);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+    button, select { font: inherit; }
+    a { color: inherit; text-decoration: none; }
+
+    .top-shell {
+      position: sticky;
+      z-index: 20;
+      top: 0;
+      border-bottom: 1px solid var(--border);
+      background: rgba(10, 14, 20, .96);
+      backdrop-filter: blur(18px);
+    }
+    .header-inner,
+    .main-inner,
+    .footer-inner {
+      width: min(1480px, calc(100% - 48px));
+      margin: 0 auto;
+    }
+    .header-inner { padding: 18px 0 15px; }
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .brand-block {
+      display: flex;
+      min-width: 0;
+      align-items: center;
+      gap: 18px;
+    }
+    .rack-icon {
+      position: relative;
+      display: grid;
+      width: 58px;
+      height: 58px;
+      flex: 0 0 58px;
+      place-items: center;
+      overflow: hidden;
+      border: 1px solid #26344a;
+      border-radius: 14px;
+      background: linear-gradient(145deg, #1a2536, #111824);
+      box-shadow: inset 0 1px rgba(255,255,255,.03);
+    }
+    .rack-lines { display: grid; width: 29px; gap: 6px; }
+    .rack-lines span {
+      display: block;
+      height: 3px;
+      border-radius: 4px;
+      background: var(--accent);
+    }
+    .rack-lines span:nth-child(2) { background: var(--ok); }
+    .rack-lines span:nth-child(3) { background: var(--warn); }
+    .rack-led {
+      position: absolute;
+      right: 9px;
+      bottom: 8px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ok);
+      box-shadow: 0 0 10px var(--ok);
+    }
+    .title-wrap { min-width: 0; }
+    h1 {
+      margin: 0;
+      overflow: hidden;
+      color: var(--text);
+      font-size: clamp(22px, 2vw, 29px);
+      font-weight: 700;
+      letter-spacing: -.02em;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .subtitle {
+      display: flex;
+      margin-top: 4px;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      color: var(--dim);
+      font-size: 15px;
+    }
+    .sub-separator { color: #3e4a5a; }
+    .mono { font-family: var(--mono); }
+    .version-tag,
+    .mode-tag {
+      padding: 2px 7px;
+      border: 1px solid #2a3850;
+      border-radius: 6px;
+      background: #151e2b;
+      color: #9cb1d0;
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: .03em;
+    }
+    .mode-tag {
+      border-color: rgba(52, 211, 153, .23);
+      background: rgba(52, 211, 153, .08);
+      color: var(--ok);
+    }
+
+    .overall-pill {
+      display: flex;
+      min-width: 355px;
+      align-items: center;
+      gap: 13px;
+      padding: 13px 19px;
+      border: 1px solid var(--border);
+      border-radius: 17px;
+      background: linear-gradient(145deg, var(--panel), #121a25);
+      box-shadow: var(--shadow);
+    }
+    .status-orb {
+      width: 13px;
+      height: 13px;
+      flex: 0 0 13px;
+      border-radius: 50%;
+      background: var(--ok);
+      box-shadow: 0 0 15px var(--ok);
+    }
+    .overall-label {
+      color: var(--faint);
+      font-size: 12px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .overall-value {
+      margin-top: 1px;
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .overall-time {
+      margin-left: auto;
+      color: var(--dim);
+      font-family: var(--mono);
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    .control-row {
+      display: flex;
+      margin-top: 16px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .led-strip {
+      display: flex;
+      min-width: 0;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .led {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 13px;
+      border: 1px solid var(--border-soft);
+      border-radius: 999px;
+      background: var(--panel-2);
+      color: var(--dim);
+      font-size: 13px;
+      transition: .18s ease;
+    }
+    .led::before {
+      width: 8px;
+      height: 8px;
+      content: "";
+      border-radius: 50%;
+      background: var(--ok);
+      box-shadow: 0 0 10px rgba(52,211,153,.8);
+    }
+    .led:nth-child(3)::before,
+    .led:nth-child(4)::before { background: var(--warn); box-shadow: 0 0 10px rgba(251,191,36,.8); }
+    .led:hover,
+    .led.active {
+      border-color: rgba(108,140,255,.42);
+      background: #182131;
+      color: var(--text);
+      transform: translateY(-1px);
+    }
+    .actions { display: flex; flex: 0 0 auto; align-items: center; gap: 8px; }
+    .scenario-select,
+    .action-btn {
+      height: 36px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      outline: none;
+      background: var(--panel-2);
+      color: var(--text);
+    }
+    .scenario-select { min-width: 214px; padding: 0 32px 0 11px; }
+    .action-btn {
+      padding: 0 13px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .action-btn:hover { border-color: var(--accent); background: #192236; }
+
+    .main-inner { padding: 28px 0 38px; }
+    .notice {
+      display: flex;
+      align-items: flex-start;
+      gap: 13px;
+      padding: 15px 18px;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 12px;
+      background: var(--panel-2);
+      color: #93abd0;
+    }
+    .notice-mark {
+      display: grid;
+      width: 24px;
+      height: 24px;
+      flex: 0 0 24px;
+      place-items: center;
+      border-radius: 7px;
+      background: rgba(108,140,255,.12);
+      color: var(--accent-soft);
+      font-weight: 800;
+    }
+    .notice strong { color: var(--text); }
+
+    .section { scroll-margin-top: 160px; margin-top: 34px; }
+    .section-head {
+      display: flex;
+      margin-bottom: 15px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .section-title {
+      display: flex;
+      margin: 0;
+      align-items: center;
+      gap: 11px;
+      color: #9eb5da;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .section-title::before {
+      width: 22px;
+      height: 1px;
+      content: "";
+      background: var(--accent);
+    }
+    .section-meta { color: var(--faint); font-size: 12px; }
+
+    .panel,
+    .kpi {
+      border: 1px solid var(--border);
+      background: linear-gradient(145deg, var(--panel), #0f151e);
+      box-shadow: var(--shadow);
+    }
+    .panel { overflow: hidden; border-radius: 16px; }
+    .panel-pad { padding: 22px; }
+    .panel-header {
+      display: flex;
+      margin-bottom: 18px;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+    }
+    .panel-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .panel-subtitle {
+      margin-top: 4px;
+      color: var(--faint);
+      font-size: 12px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: rgba(52,211,153,.1);
+      color: var(--ok);
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .badge::before {
+      width: 6px;
+      height: 6px;
+      content: "";
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .badge.warn { background: rgba(251,191,36,.1); color: var(--warn); }
+    .badge.crit { background: rgba(248,113,113,.1); color: var(--crit); }
+
+    .topology-panel { padding: 24px; }
+    .topology {
+      display: grid;
+      align-items: stretch;
+      grid-template-columns: minmax(230px,1fr) 135px 255px 135px minmax(230px,1fr);
+      gap: 16px;
+    }
+    .db-card {
+      position: relative;
+      min-height: 238px;
+      overflow: hidden;
+      padding: 21px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--panel-2);
+    }
+    .db-card::after {
+      position: absolute;
+      width: 135px;
+      height: 135px;
+      right: -45px;
+      bottom: -54px;
+      content: "";
+      border: 18px solid rgba(108,140,255,.055);
+      border-radius: 50%;
+    }
+    .db-card.standby::after { border-color: rgba(52,211,153,.055); }
+    .db-role {
+      color: var(--accent-soft);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+    .standby .db-role { color: var(--ok); }
+    .db-name {
+      margin-top: 7px;
+      font-family: var(--mono);
+      font-size: 25px;
+      font-weight: 700;
+      letter-spacing: -.02em;
+    }
+    .db-host {
+      margin-top: 2px;
+      color: var(--dim);
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+    .db-status-grid {
+      display: grid;
+      margin-top: 19px;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+    .db-stat {
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .db-stat span {
+      display: block;
+      color: var(--faint);
+      font-size: 10px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .db-stat strong {
+      display: block;
+      margin-top: 3px;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+
+    .flow-stage {
+      display: flex;
+      min-height: 238px;
+      align-items: center;
+      justify-content: center;
+    }
+    .flow-line {
+      position: relative;
+      width: 100%;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent), var(--cyan));
+      box-shadow: 0 0 12px rgba(72,198,239,.3);
+    }
+    .flow-line::after {
+      position: absolute;
+      top: 50%;
+      right: -1px;
+      width: 9px;
+      height: 9px;
+      content: "";
+      border-top: 2px solid var(--cyan);
+      border-right: 2px solid var(--cyan);
+      transform: translateY(-50%) rotate(45deg);
+    }
+    .flow-copy {
+      position: absolute;
+      transform: translateY(-29px);
+      color: var(--dim);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: .09em;
+      text-align: center;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .flow-value {
+      position: absolute;
+      transform: translateY(27px);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 11px;
+      white-space: nowrap;
+    }
+    .reverse .flow-line { background: linear-gradient(90deg, var(--cyan), var(--ok)); }
+
+    .sync-core {
+      display: flex;
+      min-height: 238px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background:
+        radial-gradient(circle at 50% 42%, rgba(108,140,255,.07), transparent 48%),
+        #0d131c;
+    }
+    .sync-ring {
+      position: relative;
+      display: grid;
+      width: 148px;
+      height: 148px;
+      place-items: center;
+      border-radius: 50%;
+      background: conic-gradient(var(--ok) 0 100%, #273241 100% 100%);
+      box-shadow: 0 0 26px rgba(52,211,153,.09);
+    }
+    .sync-ring::before {
+      position: absolute;
+      width: 122px;
+      height: 122px;
+      content: "";
+      border: 1px solid #263140;
+      border-radius: 50%;
+      background: #0e151f;
+    }
+    .sync-value {
+      position: relative;
+      z-index: 1;
+      font-family: var(--mono);
+      font-size: 29px;
+      font-weight: 700;
+    }
+    .sync-value small { color: var(--dim); font-size: 14px; }
+    .sync-label {
+      position: relative;
+      z-index: 1;
+      margin-top: 1px;
+      color: var(--dim);
+      font-size: 10px;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+    }
+    .sync-match {
+      margin-top: 12px;
+      color: var(--ok);
+      font-family: var(--mono);
+      font-size: 11px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      margin-top: 15px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .kpi {
+      position: relative;
+      min-height: 151px;
+      overflow: hidden;
+      padding: 19px 20px;
+      border-radius: 14px;
+    }
+    .kpi::after {
+      position: absolute;
+      top: 17px;
+      right: 18px;
+      width: 9px;
+      height: 9px;
+      content: "";
+      border-radius: 50%;
+      background: var(--ok);
+      box-shadow: 0 0 13px var(--ok);
+    }
+    .kpi.warn::after { background: var(--warn); box-shadow: 0 0 13px var(--warn); }
+    .kpi-label {
+      padding-right: 20px;
+      color: #9eb5da;
+      font-size: 11px;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+    }
+    .kpi-value {
+      margin-top: 13px;
+      font-family: var(--mono);
+      font-size: 27px;
+      font-weight: 700;
+      letter-spacing: -.03em;
+    }
+    .kpi-value .unit { color: var(--dim); font-size: 13px; font-weight: 400; }
+    .kpi-detail { margin-top: 7px; color: #91a6c7; font-size: 12px; }
+    .kpi-time { margin-top: 8px; color: var(--faint); font-family: var(--mono); font-size: 10px; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(360px, .85fr);
+      gap: 16px;
+    }
+    .grid-even {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th {
+      padding: 11px 15px;
+      border-bottom: 1px solid var(--border);
+      background: #151d28;
+      color: #69809f;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-align: left;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    td {
+      padding: 12px 15px;
+      border-bottom: 1px solid var(--border-soft);
+      color: #9bb0cf;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    tr:last-child td { border-bottom: 0; }
+    td strong { color: var(--text); }
+    .status-text { color: var(--ok); font-weight: 700; }
+    .status-text.warn { color: var(--warn); }
+    .seq-cell { color: var(--text); font-family: var(--mono); font-weight: 600; }
+    .gap-zero { color: var(--ok); font-family: var(--mono); font-weight: 700; }
+
+    .trend-chart {
+      position: relative;
+      height: 245px;
+      overflow: hidden;
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      background:
+        linear-gradient(rgba(86,97,111,.16) 1px, transparent 1px) 0 0 / 100% 25%,
+        linear-gradient(90deg, rgba(86,97,111,.08) 1px, transparent 1px) 0 0 / 12.5% 100%,
+        #0d141d;
+    }
+    .trend-chart svg { width: 100%; height: 100%; overflow: visible; }
+    .trend-axis {
+      position: absolute;
+      right: 13px;
+      bottom: 10px;
+      left: 13px;
+      display: flex;
+      justify-content: space-between;
+      color: var(--faint);
+      font-family: var(--mono);
+      font-size: 9px;
+    }
+    .chart-legend {
+      display: flex;
+      margin-top: 11px;
+      flex-wrap: wrap;
+      gap: 15px;
+      color: var(--dim);
+      font-size: 11px;
+    }
+    .legend-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      margin-right: 6px;
+      border-radius: 50%;
+      background: var(--ok);
+    }
+    .legend-dot.blue { background: var(--accent); }
+    .legend-dot.yellow { background: var(--warn); }
+
+    .detail-list { display: grid; gap: 0; }
+    .detail-row {
+      display: flex;
+      min-height: 45px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .detail-row:last-child { border-bottom: 0; }
+    .detail-row span:first-child { color: #91a7ca; }
+    .detail-row strong {
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 12px;
+      text-align: right;
+    }
+    .process-line {
+      display: grid;
+      padding: 11px 0;
+      align-items: center;
+      border-bottom: 1px solid var(--border-soft);
+      grid-template-columns: 70px minmax(90px, 1fr) 110px 90px;
+      gap: 10px;
+    }
+    .process-line:last-child { border-bottom: 0; }
+    .process-name { color: var(--text); font-family: var(--mono); font-weight: 700; }
+    .process-state { color: #93a9cb; font-family: var(--mono); font-size: 11px; }
+    .process-thread, .process-seq { color: var(--dim); font-family: var(--mono); font-size: 11px; text-align: right; }
+
+    .alert-list { display: grid; gap: 10px; }
+    .alert-item {
+      display: grid;
+      padding: 13px 14px;
+      align-items: center;
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      background: #111923;
+      grid-template-columns: 10px minmax(0, 1fr) auto;
+      gap: 12px;
+    }
+    .alert-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 9px var(--ok); }
+    .alert-dot.warn { background: var(--warn); box-shadow: 0 0 9px var(--warn); }
+    .alert-main strong { display: block; font-size: 12px; }
+    .alert-main span { display: block; margin-top: 2px; color: var(--dim); font-size: 11px; }
+    .alert-time { color: var(--faint); font-family: var(--mono); font-size: 10px; }
+
+    .formula-note {
+      margin-top: 15px;
+      padding: 12px 14px;
+      border: 1px dashed #2a3850;
+      border-radius: 9px;
+      color: #8195b5;
+      background: rgba(108,140,255,.035);
+      font-size: 11px;
+    }
+    .formula-note code { color: #b6c6e0; font-family: var(--mono); }
+
+    footer {
+      border-top: 1px solid var(--border);
+      background: #080c11;
+      color: var(--faint);
+    }
+    .footer-inner {
+      display: flex;
+      padding: 17px 0;
+      justify-content: space-between;
+      gap: 20px;
+      font-size: 11px;
+    }
+    .toast {
+      position: fixed;
+      z-index: 50;
+      right: 24px;
+      bottom: 24px;
+      padding: 11px 15px;
+      border: 1px solid rgba(52,211,153,.3);
+      border-radius: 10px;
+      opacity: 0;
+      background: #12231f;
+      color: var(--ok);
+      box-shadow: var(--shadow);
+      font-size: 12px;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: .2s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    body.degraded .status-orb,
+    body.degraded .kpi.dynamic::after { background: var(--warn); box-shadow: 0 0 15px var(--warn); }
+    body.degraded .sync-match { color: var(--warn); }
+
+    @media (max-width: 1180px) {
+      .topology { grid-template-columns: 1fr 92px 220px 92px 1fr; }
+      .db-status-grid { grid-template-columns: 1fr; }
+      .overall-pill { min-width: 300px; }
+    }
+    @media (max-width: 980px) {
+      .header-top, .control-row { align-items: stretch; flex-direction: column; }
+      .overall-pill { width: 100%; min-width: 0; }
+      .actions { justify-content: flex-end; }
+      .top-shell { position: relative; }
+      .topology { grid-template-columns: 1fr; }
+      .flow-stage { min-height: 74px; }
+      .flow-line { width: 2px; height: 74px; background: linear-gradient(180deg, var(--accent), var(--cyan)); }
+      .flow-line::after { right: auto; bottom: -1px; top: auto; left: 50%; transform: translateX(-50%) rotate(135deg); }
+      .flow-copy { transform: translateX(-72px); }
+      .flow-value { transform: translateX(67px); }
+      .sync-core { min-height: 218px; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .grid-2, .grid-even { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .header-inner, .main-inner, .footer-inner { width: min(100% - 28px, 1480px); }
+      .header-inner { padding-top: 14px; }
+      .rack-icon { width: 48px; height: 48px; flex-basis: 48px; }
+      h1 { font-size: 19px; white-space: normal; }
+      .subtitle { font-size: 12px; }
+      .actions { align-items: stretch; flex-direction: column; }
+      .scenario-select, .action-btn { width: 100%; }
+      .kpi-grid { grid-template-columns: 1fr; }
+      .panel-pad, .topology-panel { padding: 17px; }
+      .overall-time { display: none; }
+      .footer-inner { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top-shell">
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand-block">
+          <div class="rack-icon" aria-hidden="true">
+            <div class="rack-lines"><span></span><span></span><span></span></div>
+            <i class="rack-led"></i>
+          </div>
+          <div class="title-wrap">
+            <h1><span id="headerPrimary">JREMPRD</span> → <span id="headerStandby">JREMDR</span> — Data Guard Health</h1>
+            <div class="subtitle">
+              <span id="headerHost">Primary racprd01/02 · Standby drdb01</span>
+              <span class="sub-separator">·</span>
+              <span id="versionTag" class="version-tag">ORACLE 19.23</span>
+              <span id="modeTag" class="mode-tag">ACTIVE DATA GUARD</span>
+              <span class="sub-separator">·</span>
+              <span>JREM DG Preview</span>
+            </div>
+          </div>
+        </div>
+        <div class="overall-pill">
+          <span class="status-orb"></span>
+          <div>
+            <div class="overall-label">Estado general</div>
+            <div id="overallValue" class="overall-value">Sincronizado — sin gap</div>
+          </div>
+          <div id="overallTime" class="overall-time">25-jul-2026<br>06:18:42</div>
+        </div>
+      </div>
+
+      <div class="control-row">
+        <nav class="led-strip" aria-label="Secciones del dashboard">
+          <a class="led active" href="#overview">Resumen</a>
+          <a class="led" href="#sequences">Secuencias</a>
+          <a class="led" href="#transport">Transporte</a>
+          <a class="led" href="#apply">MRP / Apply</a>
+          <a class="led" href="#configuration">Configuración</a>
+          <a class="led" href="#alerts">Alertas</a>
+        </nav>
+        <div class="actions">
+          <label>
+            <span style="position:absolute;left:-9999px">Escenario simulado</span>
+            <select id="scenarioSelect" class="scenario-select">
+              <option value="healthy19">19c · ADG sincronizado</option>
+              <option value="healthy12">12c · Data Guard sincronizado</option>
+              <option value="lag19">19c · Apply lag simulado</option>
+            </select>
+          </label>
+          <button id="refreshBtn" class="action-btn" type="button">Actualizar simulación</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-inner">
+    <div class="notice">
+      <span class="notice-mark">i</span>
+      <div>
+        <strong>Vista preliminar con datos simulados.</strong>
+        La versión definitiva obtendrá cada valor directamente de Primary y Standby. El 100% representa que la última secuencia archivada por cada thread ya fue recibida y aplicada, sin gap y con <span class="mono">apply lag = 0</span>.
+      </div>
+    </div>
+
+    <section id="overview" class="section">
+      <div class="section-head">
+        <h2 class="section-title">Estado de replicación</h2>
+        <span id="lastCheckTop" class="section-meta">Última verificación: 25-jul-2026 06:18:42</span>
+      </div>
+
+      <div class="panel topology-panel">
+        <div class="topology">
+          <article class="db-card primary">
+            <div class="db-role">Base primaria</div>
+            <div id="primaryName" class="db-name">JREMPRD</div>
+            <div id="primaryHost" class="db-host">racprd01/racprd02 · 192.0.2.1</div>
+            <div class="db-status-grid">
+              <div class="db-stat"><span>Database role</span><strong>PRIMARY</strong></div>
+              <div class="db-stat"><span>Open mode</span><strong>READ WRITE</strong></div>
+              <div class="db-stat"><span>Último archive</span><strong id="primarySequence">T1 84711 · T2 83992</strong></div>
+              <div class="db-stat"><span>Switchover</span><strong id="switchoverStatus">TO STANDBY</strong></div>
+            </div>
+          </article>
+
+          <div class="flow-stage">
+            <span class="flow-copy">Redo transport</span>
+            <div class="flow-line"></div>
+            <span id="transportValue" class="flow-value">ASYNC · 18.4 MB/s</span>
+          </div>
+
+          <div class="sync-core">
+            <div id="syncRing" class="sync-ring">
+              <div>
+                <div class="sync-value"><span id="syncValue">100.0</span><small>%</small></div>
+                <div class="sync-label">sincronía</div>
+              </div>
+            </div>
+            <div id="syncMatch" class="sync-match">EMPATE CONFIRMADO</div>
+          </div>
+
+          <div class="flow-stage reverse">
+            <span class="flow-copy">Managed recovery</span>
+            <div class="flow-line"></div>
+            <span id="applyValue" class="flow-value">MRP0 · APPLYING_LOG</span>
+          </div>
+
+          <article class="db-card standby">
+            <div class="db-role">Base standby</div>
+            <div id="standbyName" class="db-name">JREMDR</div>
+            <div id="standbyHost" class="db-host">drdb01 · 192.0.2.2</div>
+            <div class="db-status-grid">
+              <div class="db-stat"><span>Database role</span><strong>PHYSICAL STANDBY</strong></div>
+              <div class="db-stat"><span>Open mode</span><strong id="standbyOpen">READ ONLY WITH APPLY</strong></div>
+              <div class="db-stat"><span>Último aplicado</span><strong id="standbySequence">T1 84711 · T2 83992</strong></div>
+              <div class="db-stat"><span>Recovery state</span><strong id="recoveryState">APPLYING_LOG</strong></div>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <article class="kpi">
+          <div class="kpi-label">Fecha y hora del último empate</div>
+          <div id="matchTime" class="kpi-value" style="font-size:21px">25-JUL 06:18:37</div>
+          <div class="kpi-detail">Primary archived = Standby applied</div>
+          <div class="kpi-time">Medición consolidada por thread</div>
+        </article>
+        <article class="kpi dynamic">
+          <div class="kpi-label">Apply lag</div>
+          <div id="applyLag" class="kpi-value">0.0 <span class="unit">segundos</span></div>
+          <div id="applyLagDetail" class="kpi-detail">Aplicación en tiempo real</div>
+          <div class="kpi-time">Fuente: V$DATAGUARD_STATS</div>
+        </article>
+        <article class="kpi dynamic">
+          <div class="kpi-label">Transport lag</div>
+          <div id="transportLag" class="kpi-value">0.0 <span class="unit">segundos</span></div>
+          <div id="transportLagDetail" class="kpi-detail">Recepción sin retraso</div>
+          <div class="kpi-time">Fuente: V$DATAGUARD_STATS</div>
+        </article>
+        <article class="kpi dynamic">
+          <div class="kpi-label">Proceso de recuperación</div>
+          <div id="mrpStatus" class="kpi-value" style="font-size:22px">MRP0 ONLINE</div>
+          <div id="mrpDetail" class="kpi-detail">Estado APPLYING_LOG</div>
+          <div class="kpi-time">Fuente: V$MANAGED_STANDBY</div>
+        </article>
+      </div>
+    </section>
+
+    <section id="sequences" class="section">
+      <div class="section-head">
+        <h2 class="section-title">Secuencias y continuidad</h2>
+        <span class="section-meta">Comparación por thread RAC</span>
+      </div>
+      <div class="grid-2">
+        <article class="panel">
+          <div class="panel-pad" style="padding-bottom:0">
+            <div class="panel-header">
+              <div>
+                <h3 class="panel-title">Últimas secuencias archivadas, recibidas y aplicadas</h3>
+                <div class="panel-subtitle">La igualdad por thread confirma el empate operativo</div>
+              </div>
+              <span id="sequenceBadge" class="badge">SIN GAP</span>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Thread</th>
+                  <th>Primary archived</th>
+                  <th>Standby received</th>
+                  <th>Standby applied</th>
+                  <th>Gap</th>
+                  <th>Estado</th>
+                </tr>
+              </thead>
+              <tbody id="sequenceRows">
+                <tr><td><strong>1</strong></td><td class="seq-cell">84711</td><td class="seq-cell">84711</td><td class="seq-cell">84711</td><td class="gap-zero">0</td><td class="status-text">EMPATADO</td></tr>
+                <tr><td><strong>2</strong></td><td class="seq-cell">83992</td><td class="seq-cell">83992</td><td class="seq-cell">83992</td><td class="gap-zero">0</td><td class="status-text">EMPATADO</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="formula-note" style="margin:15px 18px 18px">
+            Fórmula propuesta para producción: <code>100%</code> sólo cuando todos los threads cumplen
+            <code>MAX(primary archived) = MAX(standby applied)</code>. Cuando existe diferencia, la vista combinará gap por thread, apply lag y transport lag.
+          </div>
+        </article>
+
+        <article class="panel panel-pad">
+          <div class="panel-header">
+            <div>
+              <h3 class="panel-title">Estado de continuidad</h3>
+              <div class="panel-subtitle">Validaciones DEMOsarias antes de switchover</div>
+            </div>
+          </div>
+          <div class="detail-list">
+            <div class="detail-row"><span>Archive gap</span><strong id="archiveGap">NO GAP</strong></div>
+            <div class="detail-row"><span>Standby redo logs</span><strong>8 grupos · OK</strong></div>
+            <div class="detail-row"><span>Real-time apply</span><strong id="realtimeApply">HABILITADO</strong></div>
+            <div class="detail-row"><span>Último heartbeat</span><strong id="heartbeat">06:18:41</strong></div>
+            <div class="detail-row"><span>Recovery destination</span><strong>+RECO/JREMDR</strong></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="transport" class="section">
+      <div class="section-head">
+        <h2 class="section-title">Transporte y tendencia</h2>
+        <span class="section-meta">Ventana simulada de 24 horas</span>
+      </div>
+      <div class="grid-2">
+        <article class="panel panel-pad">
+          <div class="panel-header">
+            <div>
+              <h3 class="panel-title">Sincronía de la réplica</h3>
+              <div class="panel-subtitle">Porcentaje de secuencias aplicadas en la ventana de monitoreo</div>
+            </div>
+            <span id="trendBadge" class="badge">ESTABLE</span>
+          </div>
+          <div class="trend-chart">
+            <svg viewBox="0 0 900 240" role="img" aria-label="Tendencia de sincronía en 24 horas">
+              <defs>
+                <linearGradient id="areaGreen" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#34d399" stop-opacity=".25"/>
+                  <stop offset="100%" stop-color="#34d399" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <path id="trendArea" d="M0,33 L75,32 L150,33 L225,31 L300,32 L375,31 L450,32 L525,31 L600,32 L675,31 L750,32 L825,31 L900,31 L900,215 L0,215 Z" fill="url(#areaGreen)"/>
+              <path id="trendLine" d="M0,33 L75,32 L150,33 L225,31 L300,32 L375,31 L450,32 L525,31 L600,32 L675,31 L750,32 L825,31 L900,31" fill="none" stroke="#34d399" stroke-width="3"/>
+              <line x1="0" y1="31" x2="900" y2="31" stroke="#34d399" stroke-opacity=".25" stroke-dasharray="4 7"/>
+              <text x="12" y="24" fill="#8a97a8" font-family="monospace" font-size="11">100%</text>
+            </svg>
+            <div class="trend-axis"><span>06:00</span><span>10:00</span><span>14:00</span><span>18:00</span><span>22:00</span><span>02:00</span><span>06:00</span></div>
+          </div>
+          <div class="chart-legend">
+            <span><i class="legend-dot"></i>Sincronía %</span>
+            <span><i class="legend-dot blue"></i>Objetivo 100%</span>
+            <span><i class="legend-dot yellow"></i>Umbral warning &lt; 99.5%</span>
+          </div>
+        </article>
+
+        <article class="panel panel-pad">
+          <div class="panel-header">
+            <div>
+              <h3 class="panel-title">Destino de transporte</h3>
+              <div class="panel-subtitle">Estado del destino remoto configurado en Primary</div>
+            </div>
+            <span id="destinationBadge" class="badge">VALID</span>
+          </div>
+          <div class="detail-list">
+            <div class="detail-row"><span>Destination</span><strong>LOG_ARCHIVE_DEST_2</strong></div>
+            <div class="detail-row"><span>Service</span><strong id="destinationService">JREMDR_DG</strong></div>
+            <div class="detail-row"><span>Transmit mode</span><strong id="transmitMode">ASYNC / NOAFFIRM</strong></div>
+            <div class="detail-row"><span>Destination status</span><strong id="destinationStatus">VALID</strong></div>
+            <div class="detail-row"><span>Último error</span><strong id="destinationError">SIN ERROR</strong></div>
+            <div class="detail-row"><span>Throughput actual</span><strong id="throughput">18.4 MB/s</strong></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="apply" class="section">
+      <div class="section-head">
+        <h2 class="section-title">Procesos de recuperación</h2>
+        <span class="section-meta">Standby managed recovery</span>
+      </div>
+      <div class="grid-even">
+        <article class="panel panel-pad">
+          <div class="panel-header">
+            <div>
+              <h3 class="panel-title">Procesos administrados</h3>
+              <div class="panel-subtitle">MRP0, RFS y ARCH observados en Standby</div>
+            </div>
+            <span id="processBadge" class="badge">4 ONLINE</span>
+          </div>
+          <div id="processRows">
+            <div class="process-line"><span class="process-name">MRP0</span><span class="process-state">APPLYING_LOG</span><span class="process-thread">THREAD 1</span><span class="process-seq">SEQ 84712</span></div>
+            <div class="process-line"><span class="process-name">RFS</span><span class="process-state">IDLE</span><span class="process-thread">THREAD 1</span><span class="process-seq">SEQ 84712</span></div>
+            <div class="process-line"><span class="process-name">RFS</span><span class="process-state">IDLE</span><span class="process-thread">THREAD 2</span><span class="process-seq">SEQ 83993</span></div>
+            <div class="process-line"><span class="process-name">ARCH</span><span class="process-state">CLOSING</span><span class="process-thread">THREAD 2</span><span class="process-seq">SEQ 83992</span></div>
+          </div>
+        </article>
+
+        <article class="panel panel-pad">
+          <div class="panel-header">
+            <div>
+              <h3 class="panel-title">Capacidad de recuperación</h3>
+              <div class="panel-subtitle">Indicadores operativos para RPO y apply</div>
+            </div>
+          </div>
+          <div class="detail-list">
+            <div class="detail-row"><span>Estimated startup time</span><strong>00:00:18</strong></div>
+            <div class="detail-row"><span>Apply finish time</span><strong id="finishTime">+00 00:00:00</strong></div>
+            <div class="detail-row"><span>Apply rate</span><strong id="applyRate">21.7 MB/s</strong></div>
+            <div class="detail-row"><span>Redo generated</span><strong>18.4 MB/s</strong></div>
+            <div class="detail-row"><span>Recovery parallelism</span><strong>AUTO · 8 workers</strong></div>
+            <div class="detail-row"><span>RPO observado</span><strong id="rpoValue">0 segundos</strong></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="configuration" class="section">
+      <div class="section-head">
+        <h2 class="section-title">Configuración Data Guard</h2>
+        <span class="section-meta">Parámetros y postura operativa</span>
+      </div>
+      <div class="grid-even">
+        <article class="panel panel-pad">
+          <div class="panel-header">
+            <div>
+              <h3 class="panel-title">Protección y rol</h3>
+              <div class="panel-subtitle">Configuración principal de continuidad</div>
+            </div>
+          </div>
+          <div class="detail-list">
+            <div class="detail-row"><span>Protection mode</span><strong>MAXIMUM PERFORMANCE</strong></div>
+            <div class="detail-row"><span>Protection level</span><strong>MAXIMUM PERFORMANCE</strong></div>
+            <div class="detail-row"><span>Data Guard Broker</span><strong id="brokerStatus">DISABLED</strong></div>
+            <div class="detail-row"><span>Flashback Primary</span><strong>ON</strong></div>
+            <div class="detail-row"><span>Flashback Standby</span><strong>ON</strong></div>
+            <div class="detail-row"><span>Force logging</span><strong>YES</strong></div>
+          </div>
+        </article>
+
+        <article class="panel panel-pad">
+          <div class="panel-header">
+            <div>
+              <h3 class="panel-title">Validaciones de preparación</h3>
+              <div class="panel-subtitle">Condiciones previas para switchover controlado</div>
+            </div>
+            <span class="badge">6 / 6 OK</span>
+          </div>
+          <div class="alert-list">
+            <div class="alert-item"><i class="alert-dot"></i><div class="alert-main"><strong>Roles y open mode válidos</strong><span>Primary READ WRITE · Standby con managed recovery</span></div><span class="alert-time">OK</span></div>
+            <div class="alert-item"><i class="alert-dot"></i><div class="alert-main"><strong>Sin archive gap</strong><span>Todas las secuencias requeridas están disponibles</span></div><span class="alert-time">OK</span></div>
+            <div class="alert-item"><i class="alert-dot"></i><div class="alert-main"><strong>Standby redo logs suficientes</strong><span>Grupos por thread y tamaño validados</span></div><span class="alert-time">OK</span></div>
+            <div class="alert-item"><i class="alert-dot"></i><div class="alert-main"><strong>MRP0 operativo</strong><span>Real-time apply confirmado</span></div><span class="alert-time">OK</span></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="alerts" class="section">
+      <div class="section-head">
+        <h2 class="section-title">Alertas y seguimiento</h2>
+        <span class="section-meta">Evaluación simulada de severidad</span>
+      </div>
+      <div class="grid-2">
+        <article class="panel panel-pad">
+          <div class="panel-header">
+            <div>
+              <h3 class="panel-title">Resumen de salud</h3>
+              <div class="panel-subtitle">Hallazgos derivados de las métricas Data Guard</div>
+            </div>
+            <span id="healthBadge" class="badge">SIN CRÍTICOS</span>
+          </div>
+          <div id="alertsList" class="alert-list">
+            <div class="alert-item"><i class="alert-dot"></i><div class="alert-main"><strong>Replicación sincronizada</strong><span>Secuencias recibidas y aplicadas en ambos threads</span></div><span class="alert-time">06:18:42</span></div>
+            <div class="alert-item"><i class="alert-dot"></i><div class="alert-main"><strong>Transporte disponible</strong><span>LOG_ARCHIVE_DEST_2 en estado VALID y sin error</span></div><span class="alert-time">06:18:41</span></div>
+            <div class="alert-item"><i class="alert-dot"></i><div class="alert-main"><strong>MRP0 aplicando redo</strong><span>Proceso APPLYING_LOG detectado en Standby</span></div><span class="alert-time">06:18:40</span></div>
+          </div>
+        </article>
+
+        <article class="panel panel-pad">
+          <div class="panel-header">
+            <div>
+              <h3 class="panel-title">Fuentes previstas del recolector</h3>
+              <div class="panel-subtitle">Consultas que alimentarían la versión productiva</div>
+            </div>
+          </div>
+          <div class="detail-list">
+            <div class="detail-row"><span>Rol, open mode y protección</span><strong>V$DATABASE</strong></div>
+            <div class="detail-row"><span>MRP0, RFS y secuencias</span><strong>V$MANAGED_STANDBY</strong></div>
+            <div class="detail-row"><span>Transport/apply lag</span><strong>V$DATAGUARD_STATS</strong></div>
+            <div class="detail-row"><span>Archivos recibidos/aplicados</span><strong>V$ARCHIVED_LOG</strong></div>
+            <div class="detail-row"><span>Destino remoto</span><strong>V$ARCHIVE_DEST_STATUS</strong></div>
+            <div class="detail-row"><span>Gap explícito</span><strong>V$ARCHIVE_GAP</strong></div>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <span>JREM Data Guard Health · Vista preliminar con información simulada</span>
+      <span>Compatible conceptualmente con Oracle 12c y 19c · Operación offline</span>
+    </div>
+  </footer>
+  <div id="toast" class="toast">Simulación actualizada correctamente</div>
+
+  <script>
+    const scenarios = {
+      healthy19: {
+        version: "ORACLE 19.23",
+        mode: "ACTIVE DATA GUARD",
+        primary: "JREMPRD",
+        standby: "JREMDR",
+        hosts: "Primary racprd01/02 · Standby drdb01",
+        primaryHost: "racprd01/racprd02 · 192.0.2.1",
+        standbyHost: "drdb01 · 192.0.2.2",
+        openMode: "READ ONLY WITH APPLY",
+        sync: 100,
+        overall: "Sincronizado — sin gap",
+        match: "25-JUL 06:18:37",
+        applyLag: "0.0",
+        transportLag: "0.0",
+        mrp: "MRP0 ONLINE",
+        mrpDetail: "Estado APPLYING_LOG",
+        primarySeq: "T1 84711 · T2 83992",
+        standbySeq: "T1 84711 · T2 83992",
+        transport: "ASYNC · 18.4 MB/s",
+        applying: "MRP0 · APPLYING_LOG",
+        recovery: "APPLYING_LOG",
+        switchover: "TO STANDBY",
+        archiveGap: "NO GAP",
+        realtime: "HABILITADO",
+        destination: "JREMDR_DG",
+        transmit: "ASYNC / NOAFFIRM",
+        destinationStatus: "VALID",
+        destinationError: "SIN ERROR",
+        throughput: "18.4 MB/s",
+        finish: "+00 00:00:00",
+        applyRate: "21.7 MB/s",
+        rpo: "0 segundos",
+        broker: "DISABLED",
+        rows: [[1,84711,84711,84711,0],[2,83992,83992,83992,0]],
+        degraded: false
+      },
+      healthy12: {
+        version: "ORACLE 12.2",
+        mode: "DATA GUARD",
+        primary: "REMTEST",
+        standby: "FINDR",
+        hosts: "Primary REMTEST01 · Standby findr01",
+        primaryHost: "REMTEST01 · 192.0.2.3",
+        standbyHost: "findr01 · 192.0.2.4",
+        openMode: "MOUNTED",
+        sync: 100,
+        overall: "Sincronizado — managed recovery",
+        match: "25-JUL 06:18:35",
+        applyLag: "0.0",
+        transportLag: "0.0",
+        mrp: "MRP0 ONLINE",
+        mrpDetail: "Estado APPLYING_LOG",
+        primarySeq: "T1 51294 · T2 49802",
+        standbySeq: "T1 51294 · T2 49802",
+        transport: "ASYNC · 9.8 MB/s",
+        applying: "MRP0 · APPLYING_LOG",
+        recovery: "APPLYING_LOG",
+        switchover: "TO STANDBY",
+        archiveGap: "NO GAP",
+        realtime: "HABILITADO",
+        destination: "FINDR_DG",
+        transmit: "ASYNC / NOAFFIRM",
+        destinationStatus: "VALID",
+        destinationError: "SIN ERROR",
+        throughput: "9.8 MB/s",
+        finish: "+00 00:00:00",
+        applyRate: "12.1 MB/s",
+        rpo: "0 segundos",
+        broker: "DISABLED",
+        rows: [[1,51294,51294,51294,0],[2,49802,49802,49802,0]],
+        degraded: false
+      },
+      lag19: {
+        version: "ORACLE 19.23",
+        mode: "ACTIVE DATA GUARD",
+        primary: "JREMPRD",
+        standby: "JREMDR",
+        hosts: "Primary racprd01/02 · Standby drdb01",
+        primaryHost: "racprd01/racprd02 · 192.0.2.1",
+        standbyHost: "drdb01 · 192.0.2.2",
+        openMode: "READ ONLY WITH APPLY",
+        sync: 97.8,
+        overall: "Atención — apply lag detectado",
+        match: "25-JUL 06:11:02",
+        applyLag: "441.0",
+        transportLag: "2.3",
+        mrp: "MRP0 ONLINE",
+        mrpDetail: "Aplicando secuencias atrasadas",
+        primarySeq: "T1 84733 · T2 84014",
+        standbySeq: "T1 84711 · T2 83992",
+        transport: "ASYNC · 22.1 MB/s",
+        applying: "MRP0 · APPLYING_LOG",
+        recovery: "APPLYING_LOG",
+        switchover: "NOT ALLOWED",
+        archiveGap: "22 LOGS",
+        realtime: "HABILITADO",
+        destination: "JREMDR_DG",
+        transmit: "ASYNC / NOAFFIRM",
+        destinationStatus: "VALID",
+        destinationError: "SIN ERROR DE TRANSPORTE",
+        throughput: "22.1 MB/s",
+        finish: "+00 00:07:21",
+        applyRate: "10.8 MB/s",
+        rpo: "441 segundos",
+        broker: "DISABLED",
+        rows: [[1,84733,84733,84711,22],[2,84014,84014,83992,22]],
+        degraded: true
+      }
+    };
+
+    const byId = (id) => document.getElementById(id);
+    const setText = (id, value) => { const el = byId(id); if (el) el.textContent = value; };
+
+    function renderScenario(key) {
+      const data = scenarios[key];
+      document.body.classList.toggle("degraded", data.degraded);
+      setText("headerPrimary", data.primary);
+      setText("headerStandby", data.standby);
+      setText("headerHost", data.hosts);
+      setText("versionTag", data.version);
+      setText("modeTag", data.mode);
+      setText("primaryName", data.primary);
+      setText("standbyName", data.standby);
+      setText("primaryHost", data.primaryHost);
+      setText("standbyHost", data.standbyHost);
+      setText("standbyOpen", data.openMode);
+      setText("overallValue", data.overall);
+      setText("syncValue", data.sync.toFixed(1));
+      setText("syncMatch", data.degraded ? "DESFASE EN APLICACIÓN" : "EMPATE CONFIRMADO");
+      setText("matchTime", data.match);
+      setText("applyLag", data.applyLag + " ");
+      byId("applyLag").insertAdjacentHTML("beforeend", '<span class="unit">segundos</span>');
+      setText("transportLag", data.transportLag + " ");
+      byId("transportLag").insertAdjacentHTML("beforeend", '<span class="unit">segundos</span>');
+      setText("applyLagDetail", data.degraded ? "Apply por debajo de generación" : "Aplicación en tiempo real");
+      setText("transportLagDetail", data.degraded ? "Transporte estable; atraso en apply" : "Recepción sin retraso");
+      setText("mrpStatus", data.mrp);
+      setText("mrpDetail", data.mrpDetail);
+      setText("primarySequence", data.primarySeq);
+      setText("standbySequence", data.standbySeq);
+      setText("transportValue", data.transport);
+      setText("applyValue", data.applying);
+      setText("recoveryState", data.recovery);
+      setText("switchoverStatus", data.switchover);
+      setText("archiveGap", data.archiveGap);
+      setText("realtimeApply", data.realtime);
+      setText("destinationService", data.destination);
+      setText("transmitMode", data.transmit);
+      setText("destinationStatus", data.destinationStatus);
+      setText("destinationError", data.destinationError);
+      setText("throughput", data.throughput);
+      setText("finishTime", data.finish);
+      setText("applyRate", data.applyRate);
+      setText("rpoValue", data.rpo);
+      setText("brokerStatus", data.broker);
+
+      byId("syncRing").style.background = `conic-gradient(${data.degraded ? "#fbbf24" : "#34d399"} 0 ${data.sync}%, #273241 ${data.sync}% 100%)`;
+      const badge = byId("sequenceBadge");
+      badge.textContent = data.degraded ? "GAP DE 22 LOGS" : "SIN GAP";
+      badge.className = data.degraded ? "badge warn" : "badge";
+      const trendBadge = byId("trendBadge");
+      trendBadge.textContent = data.degraded ? "DEGRADADO" : "ESTABLE";
+      trendBadge.className = data.degraded ? "badge warn" : "badge";
+      const healthBadge = byId("healthBadge");
+      healthBadge.textContent = data.degraded ? "1 WARNING" : "SIN CRÍTICOS";
+      healthBadge.className = data.degraded ? "badge warn" : "badge";
+
+      byId("sequenceRows").innerHTML = data.rows.map(row => {
+        const state = row[4] === 0 ? "EMPATADO" : "PENDIENTE";
+        const stateClass = row[4] === 0 ? "status-text" : "status-text warn";
+        const gapClass = row[4] === 0 ? "gap-zero" : "seq-cell";
+        return `<tr><td><strong>${row[0]}</strong></td><td class="seq-cell">${row[1]}</td><td class="seq-cell">${row[2]}</td><td class="seq-cell">${row[3]}</td><td class="${gapClass}">${row[4]}</td><td class="${stateClass}">${state}</td></tr>`;
+      }).join("");
+
+      if (data.degraded) {
+        byId("trendLine").setAttribute("d", "M0,35 L75,33 L150,31 L225,34 L300,32 L375,36 L450,48 L525,64 L600,91 L675,108 L750,126 L825,119 L900,112");
+        byId("trendLine").setAttribute("stroke", "#fbbf24");
+        byId("trendArea").setAttribute("d", "M0,35 L75,33 L150,31 L225,34 L300,32 L375,36 L450,48 L525,64 L600,91 L675,108 L750,126 L825,119 L900,112 L900,215 L0,215 Z");
+        byId("alertsList").innerHTML = '<div class="alert-item"><i class="alert-dot warn"></i><div class="alert-main"><strong>Apply lag por encima del umbral</strong><span>441 segundos y 22 secuencias pendientes por thread</span></div><span class="alert-time">WARNING</span></div><div class="alert-item"><i class="alert-dot"></i><div class="alert-main"><strong>Transporte disponible</strong><span>Destino remoto VALID y sin error de red</span></div><span class="alert-time">OK</span></div><div class="alert-item"><i class="alert-dot"></i><div class="alert-main"><strong>MRP0 continúa operativo</strong><span>El atraso se concentra en velocidad de apply</span></div><span class="alert-time">OK</span></div>';
+      } else {
+        byId("trendLine").setAttribute("d", "M0,33 L75,32 L150,33 L225,31 L300,32 L375,31 L450,32 L525,31 L600,32 L675,31 L750,32 L825,31 L900,31");
+        byId("trendLine").setAttribute("stroke", "#34d399");
+        byId("trendArea").setAttribute("d", "M0,33 L75,32 L150,33 L225,31 L300,32 L375,31 L450,32 L525,31 L600,32 L675,31 L750,32 L825,31 L900,31 L900,215 L0,215 Z");
+        byId("alertsList").innerHTML = '<div class="alert-item"><i class="alert-dot"></i><div class="alert-main"><strong>Replicación sincronizada</strong><span>Secuencias recibidas y aplicadas en todos los threads</span></div><span class="alert-time">06:18:42</span></div><div class="alert-item"><i class="alert-dot"></i><div class="alert-main"><strong>Transporte disponible</strong><span>Destino remoto VALID y sin error</span></div><span class="alert-time">06:18:41</span></div><div class="alert-item"><i class="alert-dot"></i><div class="alert-main"><strong>MRP0 aplicando redo</strong><span>Proceso APPLYING_LOG detectado en Standby</span></div><span class="alert-time">06:18:40</span></div>';
+      }
+    }
+
+    function updateTimestamp() {
+      const now = new Date();
+      const stamp = new Intl.DateTimeFormat("es-MX", {
+        year: "numeric", month: "2-digit", day: "2-digit",
+        hour: "2-digit", minute: "2-digit", second: "2-digit",
+        hour12: false
+      }).format(now);
+      setText("overallTime", stamp.replace(",", ""));
+      setText("lastCheckTop", "Última verificación: " + stamp.replace(",", ""));
+      setText("heartbeat", now.toLocaleTimeString("es-MX", { hour12: false }));
+    }
+
+    byId("scenarioSelect").addEventListener("change", (event) => renderScenario(event.target.value));
+    byId("refreshBtn").addEventListener("click", () => {
+      updateTimestamp();
+      const toast = byId("toast");
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 1800);
+    });
+    document.querySelectorAll(".led").forEach(link => {
+      link.addEventListener("click", () => {
+        document.querySelectorAll(".led").forEach(item => item.classList.remove("active"));
+        link.classList.add("active");
+      });
+    });
+  </script>
+<a style="position:fixed;right:12px;bottom:9px;font:12px Arial;color:white;background:#102538ed;padding:8px 12px;z-index:99999;border-radius:8px;text-decoration:none;border:1px solid #6a8a99" href="dashboards.html#catalogo">← Catálogo · Demo</a></body>
+</html>

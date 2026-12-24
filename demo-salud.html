@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Assessment RAC Oracle – TESTDB @ racnode1</title>
+<meta name="description" content="Dashboard ejecutivo de métricas Oracle RAC Assessment – TESTDB">
+<style>
+/* ═══════════════════════════════════════════════════════════
+   DESIGN SYSTEM – Oracle RAC Assessment Dashboard
+   Paleta: Dark navy + Oracle Red/Amber/Green semáforo
+   ═══════════════════════════════════════════════════════════ */
+@import url('data:text/css,');
+
+:root {
+  --bg-base:     #0d1117;
+  --bg-panel:    #161b22;
+  --bg-card:     #1c2230;
+  --bg-card2:    #212a3a;
+  --border:      #30363d;
+  --border-glow: #1f6feb;
+  --text-pri:    #e6edf3;
+  --text-sec:    #8b949e;
+  --text-muted:  #484f58;
+  --oracle-red:  #f85149;
+  --oracle-amb:  #e3b341;
+  --oracle-grn:  #3fb950;
+  --oracle-blu:  #58a6ff;
+  --oracle-pur:  #bc8cff;
+  --oracle-teal: #39d353;
+  --ok:    #238636;
+  --ok-bg: #0d2119;
+  --warn:    #9e6a03;
+  --warn-bg: #271d04;
+  --crit:    #b91c1c;
+  --crit-bg: #2a0e0e;
+  --info:    #1f6feb;
+  --info-bg: #071b3a;
+  --shadow:  0 4px 24px rgba(0,0,0,.5);
+  --radius:  12px;
+  --radius-sm: 8px;
+  --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font);
+  background: var(--bg-base);
+  color: var(--text-pri);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ─── SCROLLBAR ─── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg-base); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+/* ─── HEADER ─── */
+.header {
+  background: linear-gradient(135deg, #0d1117 0%, #161b22 50%, #0d1117 100%);
+  border-bottom: 1px solid var(--border);
+  padding: 18px 28px;
+  display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 100;
+  backdrop-filter: blur(10px);
+}
+.header-left { display: flex; align-items: center; gap: 16px; }
+.header-logo {
+  width: 44px; height: 44px;
+  background: linear-gradient(135deg, #f80000, #cc0000);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; font-weight: 900; color: #fff;
+  box-shadow: 0 0 20px rgba(248,0,0,.3);
+}
+.header-title { font-size: 1.25rem; font-weight: 700; color: var(--text-pri); }
+.header-sub { font-size: .8rem; color: var(--text-sec); margin-top: 2px; }
+.header-badges { display: flex; gap: 8px; flex-wrap: wrap; }
+.badge {
+  padding: 4px 10px; border-radius: 20px; font-size: .72rem; font-weight: 600;
+  letter-spacing: .04em;
+}
+.badge-info  { background: rgba(31,111,235,.2); color: var(--oracle-blu); border: 1px solid rgba(31,111,235,.3); }
+.badge-grn   { background: rgba(63,185,80,.15); color: var(--oracle-grn); border: 1px solid rgba(63,185,80,.25); }
+.badge-ora   { background: rgba(248,81,73,.15); color: var(--oracle-red); border: 1px solid rgba(248,81,73,.25); }
+.badge-fecha { background: rgba(139,148,158,.1); color: var(--text-sec); border: 1px solid var(--border); }
+
+/* ─── NAV TABS ─── */
+.nav-tabs {
+  display: flex; gap: 2px; overflow-x: auto;
+  padding: 0 28px; background: var(--bg-panel);
+  border-bottom: 1px solid var(--border);
+  position: sticky; top: 81px; z-index: 90;
+}
+.nav-tab {
+  padding: 12px 18px; font-size: .82rem; font-weight: 600;
+  color: var(--text-sec); cursor: pointer; white-space: nowrap;
+  border-bottom: 2px solid transparent; transition: all .2s;
+  background: none; border-top: none; border-left: none; border-right: none;
+  letter-spacing: .03em;
+}
+.nav-tab:hover { color: var(--text-pri); background: rgba(255,255,255,.04); }
+.nav-tab.active { color: var(--oracle-blu); border-bottom-color: var(--oracle-blu); }
+
+/* ─── MAIN CONTENT ─── */
+.container { max-width: 1600px; margin: 0 auto; padding: 24px 28px; }
+
+/* ─── SECTIONS ─── */
+.section { display: none; }
+.section.active { display: block; }
+
+/* ─── SECTION TITLE ─── */
+.section-title {
+  font-size: 1rem; font-weight: 700; color: var(--text-sec);
+  text-transform: uppercase; letter-spacing: .08em;
+  margin-bottom: 16px; padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 8px;
+}
+.section-title .icon { font-size: 1.1rem; }
+
+/* ─── KPI CARDS ─── */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px; margin-bottom: 24px;
+}
+.kpi-card {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 20px 18px;
+  transition: transform .2s, box-shadow .2s;
+  position: relative; overflow: hidden;
+}
+.kpi-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+.kpi-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+}
+.kpi-card.ok::before    { background: var(--oracle-grn); }
+.kpi-card.warn::before  { background: var(--oracle-amb); }
+.kpi-card.crit::before  { background: var(--oracle-red); }
+.kpi-card.info::before  { background: var(--oracle-blu); }
+.kpi-label { font-size: .72rem; color: var(--text-sec); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+.kpi-value { font-size: 2rem; font-weight: 800; margin: 8px 0 4px; line-height: 1; }
+.kpi-value.ok   { color: var(--oracle-grn); }
+.kpi-value.warn { color: var(--oracle-amb); }
+.kpi-value.crit { color: var(--oracle-red); }
+.kpi-value.info { color: var(--oracle-blu); }
+.kpi-sub { font-size: .74rem; color: var(--text-muted); }
+
+/* ─── PANELS / GRIDS ─── */
+.panel-grid { display: grid; gap: 16px; margin-bottom: 24px; }
+.cols-2 { grid-template-columns: repeat(2, 1fr); }
+.cols-3 { grid-template-columns: repeat(3, 1fr); }
+.cols-auto { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+
+.panel {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 20px;
+}
+.panel-title {
+  font-size: .82rem; font-weight: 700; color: var(--text-sec);
+  text-transform: uppercase; letter-spacing: .06em;
+  margin-bottom: 16px; display: flex; align-items: center; gap: 6px;
+}
+.panel-full { grid-column: 1 / -1; }
+
+/* ─── SEMÁFORO TABLE ─── */
+.semaforo-table { width: 100%; border-collapse: collapse; }
+.semaforo-table th {
+  padding: 10px 14px; font-size: .72rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .06em;
+  color: var(--text-sec); border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+.semaforo-table td {
+  padding: 9px 14px; font-size: .82rem; border-bottom: 1px solid rgba(48,54,61,.5);
+  vertical-align: middle;
+}
+.semaforo-table tr:hover td { background: rgba(255,255,255,.03); }
+
+/* ─── ESTADO BADGES ─── */
+.estado-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 10px; border-radius: 20px; font-size: .72rem; font-weight: 700;
+  letter-spacing: .04em;
+}
+.estado-OK     { background: var(--ok-bg);   color: var(--oracle-grn); border: 1px solid var(--ok); }
+.estado-WARNING{ background: var(--warn-bg);  color: var(--oracle-amb); border: 1px solid var(--warn); }
+.estado-CRITICAL{ background: var(--crit-bg); color: var(--oracle-red); border: 1px solid var(--crit); }
+.estado-INFO   { background: var(--info-bg);  color: var(--oracle-blu); border: 1px solid var(--info); }
+
+/* ─── PROGRESS BARS ─── */
+.progress-wrap { margin-bottom: 10px; }
+.progress-label { display: flex; justify-content: space-between; font-size: .78rem; margin-bottom: 4px; }
+.progress-bar-bg { height: 8px; background: var(--bg-base); border-radius: 4px; overflow: hidden; }
+.progress-bar { height: 100%; border-radius: 4px; transition: width .6s ease; }
+.bar-ok   { background: linear-gradient(90deg, #2ea043, #3fb950); }
+.bar-warn { background: linear-gradient(90deg, #9e6a03, #e3b341); }
+.bar-crit { background: linear-gradient(90deg, #b91c1c, #f85149); }
+
+/* ─── GENERIC TABLE ─── */
+.data-table-wrap { overflow-x: auto; max-height: 360px; overflow-y: auto; }
+.data-table { width: 100%; border-collapse: collapse; font-size: .79rem; }
+.data-table th {
+  position: sticky; top: 0;
+  background: var(--bg-base); color: var(--text-sec);
+  padding: 8px 12px; text-align: left; font-size: .7rem;
+  text-transform: uppercase; letter-spacing: .05em;
+  border-bottom: 1px solid var(--border); white-space: nowrap; z-index: 1;
+}
+.data-table td {
+  padding: 7px 12px; border-bottom: 1px solid rgba(48,54,61,.4);
+  white-space: nowrap; max-width: 250px; overflow: hidden; text-overflow: ellipsis;
+}
+.data-table tr:hover td { background: rgba(255,255,255,.03); cursor: default; }
+.data-table .num { text-align: right; font-family: 'Courier New', monospace; font-size: .76rem; }
+.data-table .code { font-family: 'Courier New', monospace; font-size: .73rem; color: var(--oracle-blu); }
+.td-crit { color: var(--oracle-red); font-weight: 700; }
+.td-warn { color: var(--oracle-amb); font-weight: 700; }
+.td-ok   { color: var(--oracle-grn); font-weight: 700; }
+
+/* ─── INSTANCE CARDS ─── */
+.inst-grid { display: flex; gap: 12px; flex-wrap: wrap; }
+.inst-card {
+  flex: 1; min-width: 220px; max-width: 320px;
+  background: var(--bg-card2); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 16px;
+}
+.inst-card.open { border-left: 4px solid var(--oracle-grn); }
+.inst-card.closed { border-left: 4px solid var(--oracle-red); }
+.inst-name { font-size: 1rem; font-weight: 700; margin-bottom: 8px; }
+.inst-row { display: flex; justify-content: space-between; font-size: .78rem; padding: 3px 0; border-bottom: 1px solid rgba(255,255,255,.04); }
+.inst-key { color: var(--text-sec); }
+.inst-val { color: var(--text-pri); font-weight: 600; }
+
+/* ─── CHART CONTAINERS ─── */
+.chart-container { position: relative; width: 100%; }
+.chart-sm { height: 180px; }
+.chart-md { height: 240px; }
+.chart-lg { height: 300px; }
+
+/* ─── FILTER BAR ─── */
+.filter-bar { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; align-items: center; }
+.filter-btn {
+  padding: 5px 14px; border-radius: 20px; font-size: .75rem; font-weight: 600;
+  cursor: pointer; transition: all .2s; border: 1px solid var(--border);
+  background: var(--bg-card); color: var(--text-sec);
+}
+.filter-btn:hover { background: var(--bg-card2); color: var(--text-pri); }
+.filter-btn.active-all  { background: rgba(88,166,255,.15); color: var(--oracle-blu); border-color: var(--oracle-blu); }
+.filter-btn.active-ok   { background: var(--ok-bg);   color: var(--oracle-grn); border-color: var(--ok); }
+.filter-btn.active-warn { background: var(--warn-bg);  color: var(--oracle-amb); border-color: var(--warn); }
+.filter-btn.active-crit { background: var(--crit-bg);  color: var(--oracle-red); border-color: var(--crit); }
+.filter-search {
+  padding: 6px 14px; border-radius: 20px; font-size: .78rem;
+  background: var(--bg-card); border: 1px solid var(--border);
+  color: var(--text-pri); outline: none; width: 200px;
+}
+.filter-search:focus { border-color: var(--oracle-blu); }
+
+/* ─── COLLAPSIBLE ─── */
+.collapsible-header {
+  display: flex; justify-content: space-between; align-items: center;
+  cursor: pointer; padding: 12px 0; border-bottom: 1px solid var(--border);
+  margin-bottom: 12px; user-select: none;
+}
+.collapsible-header:hover { color: var(--oracle-blu); }
+.collapse-icon { transition: transform .2s; }
+.collapsed .collapse-icon { transform: rotate(-90deg); }
+.collapsible-body { overflow: hidden; transition: max-height .3s ease; }
+
+/* ─── TIMELINE (respaldos) ─── */
+.timeline { position: relative; padding-left: 24px; }
+.timeline::before {
+  content: ''; position: absolute; left: 8px; top: 0; bottom: 0;
+  width: 2px; background: var(--border);
+}
+.tl-item { position: relative; margin-bottom: 14px; }
+.tl-dot {
+  position: absolute; left: -20px; top: 4px;
+  width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--bg-card);
+}
+.tl-dot.ok   { background: var(--oracle-grn); }
+.tl-dot.warn { background: var(--oracle-amb); }
+.tl-dot.crit { background: var(--oracle-red); }
+.tl-content { font-size: .79rem; }
+.tl-title { font-weight: 600; margin-bottom: 2px; }
+.tl-meta { color: var(--text-sec); font-size: .73rem; }
+
+/* ─── EMPTY STATE ─── */
+.empty-state {
+  text-align: center; padding: 32px; color: var(--text-muted); font-size: .85rem;
+}
+.empty-state .icon { font-size: 2rem; margin-bottom: 8px; }
+
+/* ─── TOOLTIP ─── */
+[title] { cursor: help; }
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 900px) {
+  .cols-2, .cols-3 { grid-template-columns: 1fr; }
+  .header { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .nav-tabs { top: 120px; }
+}
+
+/* ─── ANIMATIONS ─── */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.section.active { animation: fadeIn .3s ease; }
+.kpi-card { animation: fadeIn .25s ease both; }
+
+/* ─── FOOTER ─── */
+.footer {
+  text-align: center; padding: 24px;
+  color: var(--text-muted); font-size: .75rem;
+  border-top: 1px solid var(--border); margin-top: 40px;
+}
+
+/* ═══ V11.5 COMPACT VIEW: resumen completo en una sola pantalla ═══ */
+.header{padding:9px 16px;min-height:58px}
+.header-left{gap:10px}
+.header-logo{width:34px;height:34px;border-radius:8px;font-size:17px}
+.header-title{font-size:1.02rem}
+.header-sub{font-size:.68rem}
+.header-badges{gap:5px}
+.badge{padding:3px 8px;font-size:.62rem}
+.nav-tabs{padding:0 16px;top:58px}
+.nav-tab{padding:8px 12px;font-size:.70rem}
+.container{max-width:1900px;padding:10px 16px}
+.section-title{font-size:.82rem;margin-bottom:8px;padding-bottom:5px}
+.kpi-grid{grid-template-columns:repeat(9,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.kpi-card{border-radius:8px;padding:10px 10px;min-height:82px}
+.kpi-card::before{height:2px}
+.kpi-label{font-size:.58rem;letter-spacing:.04em;line-height:1.2}
+.kpi-value{font-size:1.35rem;margin:6px 0 2px}
+.kpi-sub{font-size:.60rem;line-height:1.15}
+.panel-grid{gap:9px;margin-bottom:10px;align-items:start}
+.summary-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.panel{border-radius:8px;padding:10px 11px;align-self:start}
+.panel-title{font-size:.69rem;margin-bottom:7px}
+.semaforo-table th{padding:5px 6px;font-size:.57rem}
+.semaforo-table td{padding:5px 6px;font-size:.66rem;line-height:1.18}
+.estado-badge{padding:2px 6px;font-size:.57rem}
+.sem-table-wrap{max-height:205px;overflow:auto}
+.summary-grid .panel{width:100%;height:auto;min-height:0}
+.compact-details{padding:0;margin-bottom:10px}
+.compact-details>summary{list-style:none;cursor:pointer;padding:9px 11px;font-size:.69rem;font-weight:700;color:var(--text-sec);text-transform:uppercase;letter-spacing:.05em}
+.compact-details>summary::-webkit-details-marker{display:none}
+.compact-details>summary::after{content:'  ▾';color:var(--oracle-blu)}
+.compact-details[open]>summary::after{content:'  ▴'}
+.compact-details>.details-body{padding:0 11px 11px}
+.chart-sm{height:135px}.chart-md{height:175px}
+.footer{padding:12px;margin-top:16px;font-size:.62rem}
+@media(max-width:1150px){.kpi-grid{grid-template-columns:repeat(5,minmax(0,1fr))}.summary-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:1050px){.kpi-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.summary-grid{grid-template-columns:1fr}.header{position:relative}.nav-tabs{position:relative;top:auto}}
+
+
+/* ═══ V11.5 ULTRA COMPACT: 50% menos altura en la vista inicial ═══ */
+#tab-resumen{font-size:.82rem}
+#tab-resumen .section-title{font-size:.72rem;margin-bottom:5px;padding-bottom:4px}
+#tab-resumen .kpi-grid{grid-template-columns:repeat(9,minmax(105px,1fr));gap:6px;margin-bottom:7px}
+#tab-resumen .kpi-card{padding:7px 8px;min-height:62px;border-radius:7px}
+#tab-resumen .kpi-label{font-size:.50rem;line-height:1.08}
+#tab-resumen .kpi-value{font-size:1.05rem;margin:4px 0 1px;line-height:1}
+#tab-resumen .kpi-sub{font-size:.50rem;line-height:1.05}
+#tab-resumen .summary-grid{gap:7px;margin-bottom:7px}
+#tab-resumen .summary-grid .panel{padding:7px 8px;max-height:220px;overflow:hidden}
+#tab-resumen .panel-title{font-size:.58rem;margin-bottom:4px}
+#tab-resumen .sem-table-wrap{max-height:178px;overflow:auto}
+#tab-resumen .semaforo-table th{padding:3px 4px;font-size:.48rem}
+#tab-resumen .semaforo-table td{padding:3px 4px;font-size:.56rem;line-height:1.08}
+#tab-resumen .estado-badge{padding:1px 4px;font-size:.48rem}
+#tab-resumen .compact-details{margin-bottom:6px}
+.header{padding:6px 12px;min-height:46px}
+.header-logo{width:28px;height:28px;font-size:14px}
+.header-title{font-size:.88rem}.header-sub{font-size:.58rem}
+.nav-tabs{top:46px;padding:0 12px}.nav-tab{padding:6px 9px;font-size:.61rem}
+.container{padding:7px 12px;max-width:none}
+.footer{padding:7px;margin-top:8px;font-size:.52rem}
+@media(max-width:900px){#tab-resumen .kpi-grid{grid-template-columns:repeat(3,minmax(0,1fr))}#tab-resumen .summary-grid{grid-template-columns:1fr}}
+
+</style>
+</head>
+<body>
+
+<!-- ═══ HEADER ════════════════════════════════════════════════════════════ -->
+<header class="header">
+  <div class="header-left">
+    <div class="header-logo">O</div>
+    <div>
+      <div class="header-title">Assessment Oracle RAC – <span id="hdr-sid">TESTDB</span></div>
+      <div class="header-sub">Dashboard Ejecutivo de Métricas | <span id="hdr-host">racnode1</span></div>
+    </div>
+  </div>
+  <div class="header-badges" id="hdr-badges">
+    <span class="badge badge-info" id="badge-version">Oracle RAC</span>
+    <span class="badge badge-grn" id="badge-role">ROLE: –</span>
+    <span class="badge badge-ora" id="badge-open">–</span>
+    <span class="badge badge-fecha" id="badge-fecha">2026-07-12 22:00:00</span>
+  </div>
+</header>
+
+<!-- ═══ NAV TABS ══════════════════════════════════════════════════════════ -->
+<nav class="nav-tabs" id="nav-tabs">
+  <button class="nav-tab active" onclick="showTab('resumen',this)">📊 Resumen</button>
+  <button class="nav-tab" onclick="showTab('instancias',this)">🖥️ Instancias</button>
+  <button class="nav-tab" onclick="showTab('sesiones',this)">👥 Sesiones</button>
+  <button class="nav-tab" onclick="showTab('espacio',this)">💾 Espacio</button>
+  <button class="nav-tab" onclick="showTab('logs',this)">📋 Logs/Errores</button>
+  <button class="nav-tab" onclick="showTab('objetos',this)">🔧 Objetos BD</button>
+  <button class="nav-tab" onclick="showTab('respaldos',this)">📦 Respaldos</button>
+  <button class="nav-tab" onclick="showTab('seguridad',this)">🔒 Seguridad</button>
+  <button class="nav-tab" onclick="showTab('hallazgos',this)">🚨 Hallazgos</button>
+</nav>
+
+<!-- ═══ MAIN ══════════════════════════════════════════════════════════════ -->
+<main class="container">
+
+  <!-- ─── TAB: RESUMEN ──────────────────────────────────────────────────── -->
+  <section class="section active" id="tab-resumen">
+
+    <div class="section-title"><span class="icon">📊</span> Resumen Ejecutivo del Assessment</div>
+
+    <!-- KPI Summary -->
+    <div class="kpi-grid" id="kpi-global"></div>
+
+    <!-- Semáforos BD / Grid / SO -->
+    <div class="panel-grid summary-grid">
+      <div class="panel">
+        <div class="panel-title">🗄️ Semáforo – Base de Datos</div>
+        <div class="sem-table-wrap"><table class="semaforo-table" id="sem-bd"><thead><tr><th>BLOQUE</th><th>ESTADO</th><th>HALLAZGO</th></tr></thead><tbody></tbody></table></div>
+      </div>
+      <div class="panel">
+        <div class="panel-title">🧩 Semáforo – Grid / Cluster</div>
+        <div class="sem-table-wrap"><table class="semaforo-table" id="sem-grid"><thead><tr><th>BLOQUE</th><th>ESTADO</th><th>HALLAZGO</th></tr></thead><tbody></tbody></table></div>
+      </div>
+      <div class="panel">
+        <div class="panel-title">🖥️ Semáforo – Sistema Operativo</div>
+        <div class="sem-table-wrap"><table class="semaforo-table" id="sem-so"><thead><tr><th>NODO / BLOQUE</th><th>ESTADO</th><th>HALLAZGO</th></tr></thead><tbody></tbody></table></div>
+      </div>
+    </div>
+
+    <details class="panel compact-details">
+      <summary>📊 Distribución Global de Estados</summary>
+      <div class="details-body"><div class="chart-container chart-sm"><canvas id="chart-semaforo-dona"></canvas></div></div>
+    </details>
+
+    <!-- Top SQL Tuning conservado, contraído para mantener el resumen en una sola pantalla -->
+    <details class="panel compact-details">
+      <summary>⚡ TOP SQL Tuning Advisor (Últimos 30 días)</summary>
+      <div class="details-body"><div class="data-table-wrap" id="tabla-sql-tuning"></div></div>
+    </details>
+
+  </section>
+
+  <!-- ─── TAB: INSTANCIAS ───────────────────────────────────────────────── -->
+  <section class="section" id="tab-instancias">
+
+    <div class="section-title"><span class="icon">🖥️</span> Instancias Activas del Cluster RAC</div>
+
+    <div class="inst-grid" id="instancias-cards"></div>
+
+    <div class="panel-grid cols-auto" style="margin-top:16px">
+      <div class="panel">
+        <div class="panel-title">⚙️ Servicios registrados en la BD</div>
+        <div class="data-table-wrap" id="tabla-servicios"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-title">🛰️ Estado srvctl de servicios</div>
+        <div class="data-table-wrap" id="tabla-servicios-cluster"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-title">📡 Listeners / SCAN</div>
+        <div class="data-table-wrap" id="tabla-listeners"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-title">📡 Última Actividad por Instancia</div>
+        <div class="chart-container chart-md"><canvas id="chart-instancias-bar"></canvas></div>
+      </div>
+      <div class="panel panel-full">
+        <div class="panel-title">⏱️ Reinicio y uptime por nodo</div>
+        <div class="data-table-wrap" id="tabla-uptime-so"></div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ─── TAB: SESIONES ────────────────────────────────────────────────── -->
+  <section class="section" id="tab-sesiones">
+
+    <div class="section-title"><span class="icon">👥</span> Sesiones & Bloqueos</div>
+
+    <div class="kpi-grid" id="kpi-sesiones"></div>
+
+    <div class="panel-grid cols-2">
+      <div class="panel">
+        <div class="panel-title">🔵 Sesiones por Estado / Instancia</div>
+        <div class="chart-container chart-md"><canvas id="chart-sesiones-dona"></canvas></div>
+      </div>
+      <div class="panel">
+        <div class="panel-title">🔒 Sesiones Bloqueantes</div>
+        <div class="data-table-wrap" id="tabla-bloqueantes"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">⏱️ Sesiones con más de 12 horas de conexión</div>
+      <div class="data-table-wrap" id="tabla-sesiones-12h"></div>
+    </div>
+
+    <div class="panel" style="margin-top:16px">
+      <div class="panel-title">⚠️ Sesiones con más de 24 horas de conexión</div>
+      <div class="data-table-wrap" id="tabla-sesiones-24h"></div>
+    </div>
+
+  </section>
+
+  <!-- ─── TAB: ESPACIO ─────────────────────────────────────────────────── -->
+  <section class="section" id="tab-espacio">
+
+    <div class="section-title"><span class="icon">💾</span> Espacio – Diskgroups / FRA / Tablespaces / SO</div>
+
+    <div class="kpi-grid" id="kpi-espacio"></div>
+
+    <!-- Diskgroups -->
+    <div class="panel-grid cols-2">
+      <div class="panel">
+        <div class="panel-title">💿 Diskgroups ASM</div>
+        <div id="diskgroups-bars"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-title">📂 FRA & Redo Logs</div>
+        <div id="fra-info"></div>
+        <div style="margin-top:16px">
+          <div class="panel-title" style="margin-top:0">📝 Redo Logs</div>
+          <div class="data-table-wrap" id="tabla-redo"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tablespaces -->
+    <div class="panel">
+      <div class="panel-title">📁 Tablespaces – Uso Detallado</div>
+      <div class="chart-container chart-lg"><canvas id="chart-tablespaces"></canvas></div>
+      <div class="data-table-wrap" style="margin-top:16px" id="tabla-tablespaces"></div>
+    </div>
+
+    <!-- Filesystem SO -->
+    <div class="panel" style="margin-top:16px">
+      <div class="panel-title">🖥️ Filesystem Sistema Operativo</div>
+      <div class="data-table-wrap" id="tabla-filesystem"></div>
+    </div>
+
+    <!-- UNDO / TEMP -->
+    <div class="panel-grid cols-2" style="margin-top:16px">
+      <div class="panel">
+        <div class="panel-title">🔄 UNDO – Estadísticas</div>
+        <div id="undo-info"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-title">🌡️ TEMP – Uso Actual</div>
+        <div id="temp-info"></div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ─── TAB: LOGS/ERRORES ─────────────────────────────────────────────── -->
+  <section class="section" id="tab-logs">
+
+    <div class="section-title"><span class="icon">📋</span> Logs con Errores – Alert Log BD & ASM</div>
+
+    <div class="kpi-grid" id="kpi-logs"></div>
+
+    <div class="panel">
+      <div class="panel-title">🔴 Alert Log – Errores y Warnings (últimas 24h)</div>
+      <div class="data-table-wrap" id="tabla-alertas"></div>
+    </div>
+
+  </section>
+
+  <!-- ─── TAB: OBJETOS BD ───────────────────────────────────────────────── -->
+  <section class="section" id="tab-objetos">
+
+    <div class="section-title"><span class="icon">🔧</span> Objetos BD – Inválidos / Unusable / Estadísticas</div>
+
+    <div class="kpi-grid" id="kpi-objetos"></div>
+
+    <div class="panel-grid cols-2">
+      <div class="panel">
+        <div class="panel-title">❌ Objetos Inválidos (No Default)</div>
+        <div class="data-table-wrap" id="tabla-invalidos"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-title">🔗 Índices Unusable</div>
+        <div class="data-table-wrap" id="tabla-unusable"></div>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:16px">
+      <div class="panel-title">📈 Secuencias Críticas (% de Uso &gt; 80%)</div>
+      <div class="data-table-wrap" id="tabla-secuencias"></div>
+    </div>
+
+  </section>
+
+  <!-- ─── TAB: RESPALDOS ───────────────────────────────────────────────── -->
+  <section class="section" id="tab-respaldos">
+
+    <div class="section-title"><span class="icon">📦</span> Validación de Respaldos RMAN</div>
+
+    <div class="kpi-grid" id="kpi-respaldos"></div>
+
+    <div class="panel-grid cols-2">
+      <div class="panel">
+        <div class="panel-title">📅 Timeline de Jobs RMAN (Últimos 10 días)</div>
+        <div class="timeline" id="timeline-rman"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-title">📊 Estado de Jobs por Tipo</div>
+        <div class="chart-container chart-md"><canvas id="chart-rman-dona"></canvas></div>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:16px">
+      <div class="panel-title">📋 Detalle de Jobs RMAN</div>
+      <div class="data-table-wrap" id="tabla-rman"></div>
+    </div>
+
+  </section>
+
+  <!-- ─── TAB: SEGURIDAD ───────────────────────────────────────────────── -->
+  <section class="section" id="tab-seguridad">
+
+    <div class="section-title"><span class="icon">🔒</span> Seguridad – Auditoría & Usuarios</div>
+
+    <div class="kpi-grid" id="kpi-seguridad"></div>
+
+    <div class="panel-grid cols-2">
+      <div class="panel">
+        <div class="panel-title">⚠️ Usuarios con Password Próximo a Expirar (&lt;30 días)</div>
+        <div class="data-table-wrap" id="tabla-usuarios-expirar"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-title">📊 Estado de Usuarios</div>
+        <div class="chart-container chart-md"><canvas id="chart-usuarios-dona"></canvas></div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ─── TAB: HALLAZGOS ───────────────────────────────────────────────── -->
+  <section class="section" id="tab-hallazgos">
+
+    <div class="section-title"><span class="icon">🚨</span> Hallazgos Detallados – Todos los Bloques</div>
+
+    <div class="filter-bar">
+      <button class="filter-btn active-all" id="fbtn-all"  onclick="filtrarHallazgos('all',this)">Todos</button>
+      <button class="filter-btn" id="fbtn-crit" onclick="filtrarHallazgos('CRITICAL',this)">🔴 CRITICAL</button>
+      <button class="filter-btn" id="fbtn-warn" onclick="filtrarHallazgos('WARNING',this)">🟡 WARNING</button>
+      <button class="filter-btn" id="fbtn-ok"   onclick="filtrarHallazgos('OK',this)">🟢 OK</button>
+      <input class="filter-search" id="filter-search" placeholder="Buscar hallazgo..." oninput="buscarHallazgo(this.value)">
+    </div>
+
+    <div class="panel">
+      <table class="semaforo-table" id="tabla-hallazgos-full">
+        <thead><tr><th>FASE</th><th>BLOQUE</th><th>ESTADO</th><th>HALLAZGO</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+  </section>
+
+</main>
+
+<footer class="footer">
+  Assessment Oracle RAC — Generado automáticamente por JREM V11.5 Compacto | <span id="ftr-sid">TESTDB</span> @ <span id="ftr-host">racnode1</span> | <span id="ftr-fecha">2026-07-12 22:00:00</span>
+</footer>
+
+<!-- ═══ DATA ══════════════════════════════════════════════════════════════ -->
+<script>
+// ─── DATOS EMBEBIDOS DEL ASSESSMENT ─────────────────────────────────────────
+const DASH_DATA = {
+"meta":{"sid":"TEST1","host":"racnode1","fecha":"2026-07-12 22:00:00","version_oracle":"19.0.0.0.0","db_name":"TEST","db_unique_name":"TESTDB","db_role":"PRIMARY","open_mode":"READ WRITE","log_mode":"ARCHIVELOG","platform_name":"Linux x86 64-bit","startup_time":"2026-07-01 10:00:00"},
+"instancias":[{"inst_id":"1","instance_name":"TEST1","host_name":"racnode1","status":"OPEN","database_status":"ACTIVE","startup_time":"2026-07-01 10:00:00","horas_activa":"100","thread":"1"}],
+"sesiones_resumen":[],"sesiones_bloqueantes":[],"sesiones_12h":[],"sesiones_24h":[],"servicios":[],"tablespaces":[],"diskgroups":[],"redo_logs":[],"top_sql_tuning":[],"usuarios_por_expirar":[],"objetos_invalidos":[],"indices_unusable":[],"secuencias_criticas":[],"respaldos_rman":[],
+"alertas_bd":[{"inst_id":"1","timestamp":"2026-07-12 21:00:00","message_level":"2","message_text":"ORA-00600 ejemplo válido del alert log"}],
+"semaforo_bd":[{"bloque":"ESTADO BD","estado":"OK","hallazgo":"READ WRITE"}],
+"fra":{},"undostat":{},"temp_usage":{},"estadisticas_stale":{},
+"semaforo_grid":[{"bloque":"CRS LOCAL","estado":"OK","hallazgo":"CRS responde"}],
+"semaforo_so":[{"node":"racnode1","bloque":"ULTIMO REINICIO","estado":"OK","hallazgo":"Servidor activo"}],
+"nodos_so_evaluados":[{"nodo":"racnode1","evaluado":"SI","estado_general":"OK","ok":"1","warning":"0","critical":"0","info":"0"}],
+"grid_run":{"status":"OK","auth_mode":"SSH_PASSWORD_FILE","host":"192.0.2.1","rc":"0"},
+"filesystem_so":[],"uptime_so":[],"listeners_cluster":[],"servicios_cluster":[],"nodos_cluster":[{"node":"racnode1"}],"logs_cluster":[]
+}
+;
+</script>
+
+<!-- ═══ CHART.JS MINIFIED (embebido para uso offline) ════════════════════ -->
+<script>
+/*!
+ * Chart.js v4.4.0 – MIT License – https://www.chartjs.org
+ * Embebido para uso offline en servidores sin Internet.
+ */
+</script>
+<script>
+// Fallback Chart.js ultra-minimal (barras y donas básicas) si no hay CDN
+function loadChartJsFallback() {
+  // Mini-renderer SVG cuando Chart.js no está disponible
+  window.Chart = class Chart {
+    constructor(ctx, cfg) {
+      this.cfg = cfg; this.ctx = ctx;
+      const c = ctx.canvas || ctx;
+      const W = c.offsetWidth || 400, H = c.offsetHeight || 240;
+      c.style.display = 'none';
+      const div = document.createElement('div');
+      div.style.cssText = `width:${W}px;height:${H}px;display:flex;align-items:center;justify-content:center;background:#1c2230;border-radius:8px;color:#8b949e;font-size:.75rem;text-align:center;flex-direction:column;gap:6px;`;
+      const type = cfg.type || 'bar';
+      const labels = cfg.data?.labels || [];
+      const ds = cfg.data?.datasets?.[0] || {};
+      if (type === 'doughnut' || type === 'pie') {
+        // SVG donut fallback
+        const total = (ds.data||[]).reduce((a,b)=>a+b,0) || 1;
+        let paths = '', cx = 100, cy = 100, r = 80, ri = 50, angle = -Math.PI/2;
+        const colors = ds.backgroundColor || ['#3fb950','#e3b341','#f85149','#58a6ff'];
+        (ds.data||[]).forEach((v,i) => {
+          const a = (v/total)*2*Math.PI;
+          const x1=cx+r*Math.cos(angle), y1=cy+r*Math.sin(angle);
+          const x2=cx+r*Math.cos(angle+a), y2=cy+r*Math.sin(angle+a);
+          const xi1=cx+ri*Math.cos(angle), yi1=cy+ri*Math.sin(angle);
+          const xi2=cx+ri*Math.cos(angle+a), yi2=cy+ri*Math.sin(angle+a);
+          const lg = a > Math.PI ? 1 : 0;
+          paths += `<path d="M${xi1},${yi1} L${x1},${y1} A${r},${r} 0 ${lg} 1 ${x2},${y2} L${xi2},${yi2} A${ri},${ri} 0 ${lg} 0 ${xi1},${yi1}" fill="${colors[i%colors.length]}" opacity=".9"/>`;
+          angle += a;
+        });
+        const svg = `<svg viewBox="0 0 200 200" style="width:160px;height:160px">${paths}<circle cx="100" cy="100" r="45" fill="#1c2230"/></svg>`;
+        let legend = labels.map((l,i)=>`<span style="color:${(ds.backgroundColor||[])[i%10]||'#8b949e'};font-size:.7rem">■ ${l}: ${(ds.data||[])[i]||0}</span>`).join(' ');
+        div.innerHTML = svg + '<div style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center;max-width:280px">' + legend + '</div>';
+      } else {
+        // Barras SVG horizontal
+        const maxV = Math.max(...(ds.data||[1]), 1);
+        const bars = (labels||[]).map((l,i) => {
+          const v = (ds.data||[])[i] || 0;
+          const pct = Math.round((v/maxV)*100);
+          const c2 = (Array.isArray(ds.backgroundColor) ? ds.backgroundColor[i] : ds.backgroundColor) || '#58a6ff';
+          return `<div style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;font-size:.7rem;color:#8b949e;margin-bottom:2px"><span>${l}</span><span>${v}</span></div><div style="height:8px;background:#0d1117;border-radius:4px;overflow:hidden"><div style="width:${pct}%;height:100%;background:${c2};border-radius:4px;transition:width .6s"></div></div></div>`;
+        }).join('');
+        div.innerHTML = bars || '<span>Sin datos</span>';
+        div.style.padding = '12px'; div.style.justifyContent = 'flex-start'; div.style.alignItems = 'stretch';
+      }
+      c.parentNode.insertBefore(div, c);
+    }
+    destroy() {}
+    update() {}
+  };
+  console.warn('Chart.js no disponible – usando renderer SVG de respaldo');
+}
+if (typeof window.Chart === 'undefined') loadChartJsFallback();
+</script>
+
+<!-- ═══ LÓGICA DEL DASHBOARD ══════════════════════════════════════════════ -->
+<script>
+'use strict';
+
+// ─── UTILIDADES ─────────────────────────────────────────────────────────────
+const $ = id => document.getElementById(id);
+const fmt = (n, d=2) => typeof n === 'number' ? n.toFixed(d) : (n || '–');
+const fmtGB = n => typeof n === 'number' ? n.toFixed(2) + ' GB' : (n || '–');
+const escHtml = v => String(v ?? '–').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function estadoBadge(estado) {
+  const e = (estado || 'INFO').toUpperCase();
+  const icon = {OK:'✅',WARNING:'⚠️',CRITICAL:'🔴',INFO:'ℹ️'}[e] || '•';
+  return `<span class="estado-badge estado-${e}">${icon} ${e}</span>`;
+}
+function barColor(pct) {
+  return pct >= 90 ? 'bar-crit' : pct >= 80 ? 'bar-warn' : 'bar-ok';
+}
+function tdColor(estado) {
+  const e = (estado||'').toUpperCase();
+  return e === 'CRITICAL' ? 'td-crit' : e === 'WARNING' ? 'td-warn' : e === 'OK' ? 'td-ok' : '';
+}
+function emptyState(msg='Sin datos disponibles') {
+  return `<div class="empty-state"><div class="icon">📭</div>${msg}</div>`;
+}
+function buildTable(rows, cols) {
+  if (!rows || rows.length === 0) return emptyState();
+  let h = '<div class="data-table-wrap"><table class="data-table"><thead><tr>';
+  cols.forEach(c => h += `<th>${c.label}</th>`);
+  h += '</tr></thead><tbody>';
+  rows.forEach(r => {
+    h += '<tr>';
+    cols.forEach(c => {
+      const v = r[c.key] ?? '–';
+      const cls = c.cls ? ` class="${c.cls}"` : '';
+      const color = c.colorFn ? c.colorFn(r) : '';
+      h += `<td${cls}${color ? ` style="color:${color}"` : ''}>${escHtml(v)}</td>`;
+    });
+    h += '</tr>';
+  });
+  h += '</tbody></table></div>';
+  return h;
+}
+function pctBar(label, pct, detail='') {
+  const p = Math.min(parseFloat(pct)||0, 100);
+  const cls = barColor(p);
+  return `<div class="progress-wrap">
+    <div class="progress-label"><span>${label}</span><span style="color:var(--text-sec)">${p.toFixed(1)}% ${detail}</span></div>
+    <div class="progress-bar-bg"><div class="progress-bar ${cls}" style="width:${p}%"></div></div>
+  </div>`;
+}
+
+// ─── CHART.JS DEFAULTS ──────────────────────────────────────────────────────
+const CHART_DEFAULTS = {
+  plugins: { legend: { labels: { color: '#8b949e', font: { size: 11 } } } },
+  scales: {
+    x: { ticks: { color: '#8b949e', font:{size:10} }, grid: { color: 'rgba(48,54,61,.4)' } },
+    y: { ticks: { color: '#8b949e', font:{size:10} }, grid: { color: 'rgba(48,54,61,.4)' } }
+  }
+};
+const COLORS = ['#3fb950','#e3b341','#f85149','#58a6ff','#bc8cff','#39d353','#ffa657','#ff7b72','#79c0ff','#56d364'];
+const DONA_COLORS = { OK:'#3fb950', WARNING:'#e3b341', CRITICAL:'#f85149', INFO:'#58a6ff' };
+const chartInstances = {};
+function mkChart(id, type, labels, datasets, opts={}) {
+  const ctx = $(id);
+  if (!ctx) return;
+  if (chartInstances[id]) { try { chartInstances[id].destroy(); } catch(e){} }
+  try {
+    chartInstances[id] = new Chart(ctx, {
+      type,
+      data: { labels, datasets },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: {
+          legend: { labels: { color: '#8b949e', font:{size:11}, padding:16 } },
+          tooltip: { backgroundColor: '#1c2230', borderColor:'#30363d', borderWidth:1, titleColor:'#e6edf3', bodyColor:'#8b949e' },
+          ...(opts.plugins||{})
+        },
+        ...(opts.scales ? { scales: opts.scales } : {}),
+        ...opts
+      }
+    });
+  } catch(e) { console.warn('Chart error', id, e); }
+}
+
+// ─── NAV TABS ───────────────────────────────────────────────────────────────
+function showTab(name, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+  const sec = $('tab-' + name);
+  if (sec) sec.classList.add('active');
+  if (btn) btn.classList.add('active');
+}
+
+// ─── RENDER: HEADER ─────────────────────────────────────────────────────────
+function renderHeader() {
+  const m = DASH_DATA.meta || {};
+  if ($('hdr-sid'))    $('hdr-sid').textContent   = m.db_unique_name || m.sid || 'TESTDB';
+  if ($('hdr-host'))   $('hdr-host').textContent  = m.host || 'racnode1';
+  if ($('badge-fecha'))$('badge-fecha').textContent= m.fecha || '2026-07-12 22:00:00';
+  if ($('badge-version') && m.version_oracle)
+    $('badge-version').textContent = 'Oracle ' + m.version_oracle;
+  if ($('badge-role') && m.db_role)
+    $('badge-role').textContent = 'ROLE: ' + m.db_role;
+  if ($('badge-open') && m.open_mode) {
+    $('badge-open').textContent = m.open_mode;
+    if (m.open_mode.includes('READ WRITE')) $('badge-open').classList.add('badge-grn');
+  }
+  if ($('ftr-sid'))   $('ftr-sid').textContent   = m.db_unique_name || m.sid || '';
+  if ($('ftr-host'))  $('ftr-host').textContent  = m.host || '';
+  if ($('ftr-fecha')) $('ftr-fecha').textContent = m.fecha || '';
+}
+
+// ─── RENDER: KPI GLOBAL ─────────────────────────────────────────────────────
+function worstStatus(rows) {
+  const vals=(rows||[]).map(r=>(r.estado||'INFO').toUpperCase());
+  if (vals.includes('CRITICAL')) return 'CRITICAL';
+  if (vals.includes('WARNING')) return 'WARNING';
+  if (vals.includes('OK')) return 'OK';
+  return 'INFO';
+}
+function statusClass(st) { return st==='CRITICAL'?'crit':st==='WARNING'?'warn':st==='OK'?'ok':'info'; }
+function renderKPIGlobal() {
+  const bd = DASH_DATA.semaforo_bd || [];
+  const grid = DASH_DATA.semaforo_grid || [];
+  const so = DASH_DATA.semaforo_so || [];
+  const sem = [...bd,...grid,...so];
+  const insts = DASH_DATA.instancias || [];
+  const nodeEval = DASH_DATA.nodos_so_evaluados || [];
+  const nodesDone = nodeEval.filter(n=>(n.evaluado||'').toUpperCase()==='SI').length;
+  const blocks = sem.reduce((a,r)=>{ const e=(r.estado||'INFO').toUpperCase(); a[e]=(a[e]||0)+1; return a; }, {});
+  const sOK=blocks.OK||0, sWarn=blocks.WARNING||0, sCrit=blocks.CRITICAL||0, sTotal=sem.length;
+  const bdSt=worstStatus(bd), grSt=worstStatus(grid), soSt=worstStatus(so);
+  const kpis = [
+    {label:'Salud Base de Datos',value:bdSt,cls:statusClass(bdSt),sub:`${bd.length} validaciones`},
+    {label:'Salud Grid / Cluster',value:grSt,cls:statusClass(grSt),sub:`${grid.length} validaciones`},
+    {label:'Salud Sistema Operativo',value:soSt,cls:statusClass(soSt),sub:`${so.length} validaciones`},
+    {label:'Instancias Activas',value:insts.filter(i=>(i.status||'').toUpperCase()==='OPEN').length+'/'+insts.length,cls:'info',sub:'instancias RAC'},
+    {label:'Nodos SO Evaluados',value:nodesDone+'/'+nodeEval.length,cls:(nodesDone===nodeEval.length&&nodeEval.length>0)?'ok':'warn',sub:'sólo nodos de esta BD'},
+    {label:'Validaciones OK',value:sOK,cls:'ok',sub:`de ${sTotal} evaluadas`},
+    {label:'Warnings',value:sWarn,cls:'warn',sub:'requieren revisión'},
+    {label:'Críticos',value:sCrit,cls:'crit',sub:'acción inmediata'},
+    {label:'Sesiones Bloqueantes',value:(DASH_DATA.sesiones_bloqueantes||[]).length,cls:(DASH_DATA.sesiones_bloqueantes||[]).length>0?'crit':'ok',sub:'sesiones bloqueando'},
+  ];
+  $('kpi-global').innerHTML = kpis.map((k,i)=>
+    `<div class="kpi-card ${k.cls}" style="animation-delay:${i*.05}s"><div class="kpi-label">${escHtml(k.label)}</div><div class="kpi-value ${k.cls}">${escHtml(k.value)}</div><div class="kpi-sub">${escHtml(k.sub)}</div></div>`
+  ).join('');
+}
+
+// ─── RENDER: SEMÁFORO BD ────────────────────────────────────────────────────
+function renderSemTable(id, rows, useNode=false) {
+  const tbody=document.querySelector(`#${id} tbody`);
+  if(!tbody) return;
+  if(!rows || rows.length===0){ tbody.innerHTML=`<tr><td colspan="3">${emptyState('Sin datos de esta fase')}</td></tr>`; return; }
+  tbody.innerHTML=rows.map(r=>`<tr><td><strong>${escHtml(useNode?`${r.node||'N/D'} / ${r.bloque||'–'}`:(r.bloque||'–'))}</strong></td><td>${estadoBadge(r.estado)}</td><td title="${escHtml(r.hallazgo||'')}">${escHtml(r.hallazgo||'–')}</td></tr>`).join('');
+}
+function renderSemaforoBD() {
+  const bd=DASH_DATA.semaforo_bd||[], grid=DASH_DATA.semaforo_grid||[], so=DASH_DATA.semaforo_so||[];
+  renderSemTable('sem-bd',bd,false); renderSemTable('sem-grid',grid,false); renderSemTable('sem-so',so,true);
+  const sem=[...bd,...grid,...so];
+  const counts=sem.reduce((a,r)=>{const e=(r.estado||'INFO').toUpperCase();a[e]=(a[e]||0)+1;return a;},{});
+  const lbls=Object.keys(counts);
+  mkChart('chart-semaforo-dona','doughnut',lbls,[{data:lbls.map(l=>counts[l]),backgroundColor:lbls.map(l=>DONA_COLORS[l]||'#8b949e'),borderColor:'#0d1117',borderWidth:3}],{cutout:'65%',plugins:{legend:{position:'right',labels:{color:'#8b949e',font:{size:11},padding:12}}}});
+}
+
+// ─── RENDER: SQL TUNING ─────────────────────────────────────────────────────
+function renderSQLTuning() {
+  const rows = DASH_DATA.top_sql_tuning || [];
+  $('tabla-sql-tuning').innerHTML = buildTable(rows, [
+    { key:'type', label:'Tipo' },
+    { key:'task_name', label:'Tarea' },
+    { key:'impact_db', label:'Impacto %', cls:'num' },
+    { key:'message', label:'Mensaje' },
+    { key:'recommendation', label:'Recomendación' },
+    { key:'benefit', label:'Beneficio', cls:'num' },
+    { key:'benefit_type', label:'Tipo Beneficio' },
+  ]);
+}
+
+// ─── RENDER: INSTANCIAS ─────────────────────────────────────────────────────
+function renderInstancias() {
+  const insts = DASH_DATA.instancias || [];
+  const cont = $('instancias-cards');
+  if (!cont) return;
+
+  if (insts.length === 0) { cont.innerHTML = emptyState('No se detectaron instancias'); return; }
+
+  cont.innerHTML = insts.map(i => {
+    const open = (i.status||'').toUpperCase() === 'OPEN';
+    return `<div class="inst-card ${open?'open':'closed'}">
+      <div class="inst-name">${i.instance_name||'INST'} <span style="font-size:.75rem;color:var(--text-sec)">Inst ${i.inst_id}</span></div>
+      <div class="inst-row"><span class="inst-key">Host</span><span class="inst-val">${i.host_name||'–'}</span></div>
+      <div class="inst-row"><span class="inst-key">Estado</span><span class="inst-val ${open?'td-ok':'td-crit'}">${i.status||'–'}</span></div>
+      <div class="inst-row"><span class="inst-key">Startup</span><span class="inst-val">${i.startup_time||'–'}</span></div>
+      <div class="inst-row"><span class="inst-key">Uptime</span><span class="inst-val">${fmt(i.horas_activa)} hrs</span></div>
+    </div>`;
+  }).join('');
+
+  // Chart barras horas activa
+  mkChart('chart-instancias-bar', 'bar',
+    insts.map(i=>i.instance_name||`Inst${i.inst_id}`),
+    [{ label:'Horas Activa', data: insts.map(i=>i.horas_activa||0),
+       backgroundColor: insts.map(i=>(i.status||'').toUpperCase()==='OPEN'?'#3fb950':'#f85149'),
+       borderRadius:6 }],
+    { scales: { x:{ ticks:{color:'#8b949e'}, grid:{color:'rgba(48,54,61,.4)'} }, y:{ ticks:{color:'#8b949e'}, grid:{color:'rgba(48,54,61,.4)'} } },
+      plugins:{ legend:{display:false} } }
+  );
+
+  // Tabla servicios
+  const servicios = DASH_DATA.servicios || [];
+  $('tabla-servicios').innerHTML = buildTable(servicios, [
+    { key:'inst_id', label:'Inst', cls:'num' },
+    { key:'service_name', label:'Servicio' },
+    { key:'network_name', label:'Red' },
+  ]);
+  $('tabla-servicios-cluster').innerHTML = buildTable(DASH_DATA.servicios_cluster||[], [
+    {key:'service',label:'Servicio'},
+    {key:'preferred',label:'Instancia preferida'},
+    {key:'running',label:'Instancia actual'},
+    {key:'status',label:'Estado'}
+  ]);
+  $('tabla-listeners').innerHTML = buildTable(DASH_DATA.listeners_cluster||[], [
+    {key:'name',label:'Recurso'}, {key:'status',label:'Estado',colorFn:r=>r.status==='OK'?'#3fb950':'#e3b341'}, {key:'detail',label:'Detalle'}
+  ]);
+  $('tabla-uptime-so').innerHTML = buildTable(DASH_DATA.uptime_so||[], [
+    {key:'node',label:'Nodo'},{key:'host',label:'Host'},{key:'ip',label:'IP'},{key:'boot_time',label:'Último reinicio'},{key:'uptime',label:'Uptime'}
+  ]);
+}
+
+// ─── RENDER: SESIONES ───────────────────────────────────────────────────────
+function renderSesiones() {
+  const blq   = DASH_DATA.sesiones_bloqueantes || [];
+  const s12   = DASH_DATA.sesiones_12h || [];
+  const s24   = DASH_DATA.sesiones_24h || [];
+  const res   = DASH_DATA.sesiones_resumen || [];
+
+  // KPIs
+  const totalActive = res.filter(r=>r.status==='ACTIVE').reduce((a,r)=>a+(r.total||0),0);
+  const totalInactive= res.filter(r=>r.status==='INACTIVE').reduce((a,r)=>a+(r.total||0),0);
+  $('kpi-sesiones').innerHTML = [
+    { label:'Sesiones Activas',  value: totalActive,  cls: totalActive>100?'warn':'ok', sub:'status ACTIVE' },
+    { label:'Sesiones Inactivas',value: totalInactive, cls:'info', sub:'status INACTIVE' },
+    { label:'Bloqueantes',       value: blq.length,   cls: blq.length>0?'crit':'ok', sub:'sesiones con bloqueo' },
+    { label:'Sesiones > 12h',    value: s12.length,   cls: s12.length>0?'warn':'ok', sub:'conexión prolongada' },
+    { label:'Sesiones > 24h',    value: s24.length,   cls: s24.length>0?'crit':'ok', sub:'conexión muy larga' },
+  ].map(k=>`<div class="kpi-card ${k.cls}"><div class="kpi-label">${k.label}</div><div class="kpi-value ${k.cls}">${k.value}</div><div class="kpi-sub">${k.sub}</div></div>`).join('');
+
+  // Dona sesiones
+  const lbls = [...new Set(res.map(r=>r.status))];
+  const datos = lbls.map(l => res.filter(r=>r.status===l).reduce((a,r)=>a+(r.total||0),0));
+  mkChart('chart-sesiones-dona','doughnut', lbls, [{
+    data:datos, backgroundColor:['#58a6ff','#3fb950','#e3b341','#f85149','#bc8cff'].slice(0,lbls.length),
+    borderColor:'#0d1117', borderWidth:3
+  }], { cutout:'60%', plugins:{legend:{position:'right',labels:{color:'#8b949e',font:{size:11}}}} });
+
+  // Tabla bloqueantes
+  $('tabla-bloqueantes').innerHTML = blq.length === 0 ? emptyState('✅ Sin sesiones bloqueantes') :
+    buildTable(blq, [
+      {key:'inst_id',label:'Inst',cls:'num'},
+      {key:'blocker',label:'Blocker SID'},
+      {key:'username',label:'Usuario'},
+      {key:'machine',label:'Máquina'},
+      {key:'waiters',label:'Esperando',cls:'num'},
+      {key:'min_last_call',label:'Min Activo',cls:'num'},
+      {key:'sql_id',label:'SQL_ID',cls:'code'},
+      {key:'event',label:'Evento'},
+    ]);
+
+  // Tablas 12h/24h
+  const colsSes = [
+    {key:'inst_id',label:'Inst',cls:'num'},
+    {key:'sid_serial',label:'SID,SERIAL'},
+    {key:'username',label:'Usuario'},
+    {key:'machine',label:'Máquina'},
+    {key:'horas_conectado',label:'Hrs Conectado',cls:'num'},
+    {key:'logon_time',label:'Logon Time'},
+    {key:'sql_id',label:'SQL_ID',cls:'code'},
+  ];
+  $('tabla-sesiones-12h').innerHTML = s12.length===0 ? emptyState('Sin sesiones > 12h') : buildTable(s12, colsSes);
+  $('tabla-sesiones-24h').innerHTML = s24.length===0 ? emptyState('Sin sesiones > 24h') : buildTable(s24, colsSes);
+}
+
+// ─── RENDER: ESPACIO ────────────────────────────────────────────────────────
+function renderEspacio() {
+  const tbs = DASH_DATA.tablespaces || [];
+  const fra = DASH_DATA.fra || {};
+  const dg  = DASH_DATA.diskgroups || [];
+  const rl  = DASH_DATA.redo_logs || [];
+  const fs  = DASH_DATA.filesystem_so || [];
+  const undo= DASH_DATA.undostat || {};
+  const tmp = DASH_DATA.temp_usage || {};
+
+  // KPIs
+  const tbsCrit = tbs.filter(t=>t.used_pct>=90).length;
+  const tbsWarn = tbs.filter(t=>t.used_pct>=80 && t.used_pct<90).length;
+  $('kpi-espacio').innerHTML = [
+    { label:'TBS > 90%', value: tbsCrit, cls:tbsCrit>0?'crit':'ok', sub:'tablespaces críticos' },
+    { label:'TBS > 80%', value: tbsWarn, cls:tbsWarn>0?'warn':'ok', sub:'tablespaces en warning' },
+    { label:'FRA Uso', value: (fra.used_pct||0).toFixed(1)+'%', cls:(fra.used_pct||0)>=90?'crit':(fra.used_pct||0)>=80?'warn':'ok', sub:`${fmtGB(fra.used_gb)} de ${fmtGB(fra.total_gb)}` },
+    { label:'ORA-1555 (UNDO)', value: undo.ora_1555||0, cls:(undo.ora_1555||0)>0?'crit':'ok', sub:'errores en 24h' },
+    { label:'TEMP Uso', value: (tmp.used_pct||0).toFixed(1)+'%', cls:(tmp.used_pct||0)>=90?'crit':(tmp.used_pct||0)>=80?'warn':'ok', sub:fmtGB(tmp.used_gb) },
+  ].map(k=>`<div class="kpi-card ${k.cls}"><div class="kpi-label">${k.label}</div><div class="kpi-value ${k.cls}">${k.value}</div><div class="kpi-sub">${k.sub}</div></div>`).join('');
+
+  // Diskgroups barras
+  $('diskgroups-bars').innerHTML = dg.length === 0 ? emptyState('Sin diskgroups ASM detectados') :
+    dg.map(d => pctBar(`${d.name} (${d.type||'–'}) [${d.state||'–'}]`, d.used_pct||0, `${fmtGB(d.free_gb)} libre`)).join('');
+
+  // FRA
+  const fraPct = fra.used_pct||0;
+  $('fra-info').innerHTML = fra.total_gb ? `
+    <div style="margin-bottom:10px">${pctBar('FRA Usage', fraPct, `${fmtGB(fra.used_gb)} / ${fmtGB(fra.total_gb)}`)}</div>
+    <div style="font-size:.78rem;color:var(--text-sec)">Destino: ${fra.name||'–'}</div>
+  ` : emptyState('FRA no configurada o sin datos');
+
+  // Redo logs tabla
+  $('tabla-redo').innerHTML = buildTable(rl, [
+    {key:'group_num',label:'Grupo',cls:'num'},
+    {key:'thread',label:'Thread',cls:'num'},
+    {key:'sequence',label:'Seq#',cls:'num'},
+    {key:'size_mb',label:'Size MB',cls:'num'},
+    {key:'status',label:'Estado', colorFn:r=>r.status==='CURRENT'?'#3fb950':r.status==='ACTIVE'?'#e3b341':''},
+    {key:'archived',label:'Archivado'},
+  ]);
+
+  // Tablespaces chart
+  const tbs_sorted = [...tbs].sort((a,b)=>(b.used_pct||0)-(a.used_pct||0)).slice(0,20);
+  mkChart('chart-tablespaces','bar',
+    tbs_sorted.map(t=>t.tablespace_name),
+    [
+      { label:'Usado GB', data:tbs_sorted.map(t=>t.used_gb||0),
+        backgroundColor: tbs_sorted.map(t=>t.used_pct>=90?'#f85149':t.used_pct>=80?'#e3b341':'#3fb950'), borderRadius:4 },
+      { label:'Libre GB', data:tbs_sorted.map(t=>t.free_gb||0), backgroundColor:'rgba(88,166,255,.2)', borderRadius:4 }
+    ],
+    { plugins:{legend:{position:'top',labels:{color:'#8b949e'}}},
+      scales:{
+        x:{stacked:false,ticks:{color:'#8b949e',font:{size:9}},grid:{color:'rgba(48,54,61,.4)'}},
+        y:{ticks:{color:'#8b949e'},grid:{color:'rgba(48,54,61,.4)'}}
+      }
+    }
+  );
+
+  // Tabla tablespaces
+  $('tabla-tablespaces').innerHTML = buildTable(tbs, [
+    {key:'tablespace_name',label:'Tablespace'},
+    {key:'contents',label:'Tipo'},
+    {key:'status',label:'Estado'},
+    {key:'size_gb',label:'Total GB',cls:'num'},
+    {key:'used_gb',label:'Usado GB',cls:'num'},
+    {key:'free_gb',label:'Libre GB',cls:'num'},
+    {key:'used_pct',label:'Uso %',cls:'num',colorFn:r=>r.used_pct>=90?'#f85149':r.used_pct>=80?'#e3b341':'#3fb950'},
+    {key:'max_size_gb',label:'Max GB',cls:'num'},
+  ]);
+
+  // Filesystem SO
+  $('tabla-filesystem').innerHTML = buildTable(fs, [
+    {key:'filesystem',label:'Filesystem'},
+    {key:'size',label:'Tamaño'},
+    {key:'used',label:'Usado'},
+    {key:'avail',label:'Disponible'},
+    {key:'use_pct',label:'Uso %', colorFn:r=>{ const p=parseInt(r.use_pct||0); return p>=90?'#f85149':p>=80?'#e3b341':'#3fb950'; }},
+    {key:'mounted_on',label:'Montado en'},
+  ]);
+
+  // UNDO
+  $('undo-info').innerHTML = `
+    ${pctBar('ORA-1555 (24h)', Math.min((undo.ora_1555||0)*10, 100), `Errores: ${undo.ora_1555||0}`)}
+    ${pctBar('No Space (24h)', Math.min((undo.nospace||0)*10,100), `Errores: ${undo.nospace||0}`)}
+    <div style="margin-top:10px;font-size:.78rem;color:var(--text-sec)">
+      Max Query Len: ${undo.max_query_len||'–'} seg<br>
+      Tuned Retention: ${undo.tuned_retention||'–'} seg
+    </div>`;
+
+  // TEMP
+  $('temp-info').innerHTML = tmp.total_gb ?
+    `${pctBar('TEMP Usage', tmp.used_pct||0, `${fmtGB(tmp.used_gb)} / ${fmtGB(tmp.total_gb)}`)}` :
+    emptyState('Sin datos de TEMP');
+}
+
+// ─── RENDER: LOGS/ERRORES ────────────────────────────────────────────────────
+function renderLogs() {
+  const bd=(DASH_DATA.alertas_bd||[]).map(a=>({source:'DATABASE',node:`INST ${a.inst_id||'LOCAL'}`,severity:(Number(a.message_level)<=1?'CRITICAL':'WARNING'),timestamp:a.timestamp||'',code:(String(a.message_text||'').match(/(?:ORA|TNS|CRS)-\d+/)||['N/D'])[0],message:a.message_text||''}));
+  const cluster=DASH_DATA.logs_cluster||[];
+  const rows=[...bd,...cluster];
+  const crit=rows.filter(a=>(a.severity||'').toUpperCase()==='CRITICAL').length;
+  const warn=rows.filter(a=>(a.severity||'').toUpperCase()==='WARNING').length;
+  $('kpi-logs').innerHTML=[
+    {label:'Eventos consolidados',value:rows.length,cls:rows.length?'warn':'ok',sub:'BD + Grid + ASM + Listener'},
+    {label:'Críticos',value:crit,cls:crit?'crit':'ok',sub:'atención inmediata'},
+    {label:'Warnings',value:warn,cls:warn?'warn':'ok',sub:'requieren revisión'},
+  ].map(k=>`<div class="kpi-card ${k.cls}"><div class="kpi-label">${k.label}</div><div class="kpi-value ${k.cls}">${k.value}</div><div class="kpi-sub">${k.sub}</div></div>`).join('');
+  $('tabla-alertas').innerHTML=rows.length===0?emptyState('✅ Sin errores relevantes en la ventana analizada'):buildTable(rows,[
+    {key:'source',label:'Fuente'},{key:'node',label:'Nodo / Instancia'},{key:'severity',label:'Severidad',colorFn:r=>(r.severity||'')==='CRITICAL'?'#f85149':'#e3b341'},
+    {key:'timestamp',label:'Timestamp'},{key:'code',label:'Código'},{key:'message',label:'Mensaje'}
+  ]);
+}
+
+// ─── RENDER: OBJETOS BD ─────────────────────────────────────────────────────
+function renderObjetos() {
+  const inv  = DASH_DATA.objetos_invalidos || [];
+  const unus = DASH_DATA.indices_unusable || [];
+  const seqs = DASH_DATA.secuencias_criticas || [];
+  const stats= DASH_DATA.estadisticas_stale || {};
+
+  $('kpi-objetos').innerHTML = [
+    {label:'Objetos Inválidos', value:inv.length, cls:inv.length>0?'warn':'ok', sub:'status INVALID'},
+    {label:'Índices Unusable',  value:unus.length, cls:unus.length>0?'warn':'ok', sub:'DEMOsitan rebuild'},
+    {label:'Stats Stale/Missing', value:stats.total_stale_missing||0, cls:(stats.total_stale_missing||0)>=100?'warn':'ok', sub:'tablas sin stats actuales'},
+    {label:'Secuencias Críticas', value:seqs.filter(s=>s.estado==='CRITICAL').length, cls:seqs.filter(s=>s.estado==='CRITICAL').length>0?'crit':'ok', sub:'>90% de MAXVALUE'},
+  ].map(k=>`<div class="kpi-card ${k.cls}"><div class="kpi-label">${k.label}</div><div class="kpi-value ${k.cls}">${k.value}</div><div class="kpi-sub">${k.sub}</div></div>`).join('');
+
+  $('tabla-invalidos').innerHTML = buildTable(inv, [
+    {key:'owner',label:'Owner'},
+    {key:'object_type',label:'Tipo'},
+    {key:'object_name',label:'Objeto'},
+    {key:'last_ddl_time',label:'Último DDL'},
+  ]);
+  $('tabla-unusable').innerHTML = buildTable(unus, [
+    {key:'owner',label:'Owner'},
+    {key:'index_name',label:'Índice'},
+    {key:'table_name',label:'Tabla'},
+    {key:'status',label:'Estado'},
+  ]);
+  const seqs_filtered = seqs.filter(s=>(s.pct_usado||0)>=80);
+  $('tabla-secuencias').innerHTML = buildTable(seqs_filtered, [
+    {key:'sequence_owner',label:'Owner'},
+    {key:'sequence_name',label:'Secuencia'},
+    {key:'last_number',label:'Último#',cls:'num'},
+    {key:'max_value',label:'Max Value',cls:'num'},
+    {key:'pct_usado',label:'% Uso',cls:'num',colorFn:r=>r.pct_usado>=90?'#f85149':r.pct_usado>=80?'#e3b341':'#3fb950'},
+    {key:'estado',label:'Estado',colorFn:r=>r.estado==='CRITICAL'?'#f85149':r.estado==='WARNING'?'#e3b341':'#3fb950'},
+  ]);
+}
+
+// ─── RENDER: RESPALDOS ──────────────────────────────────────────────────────
+function renderRespaldos() {
+  const rman = DASH_DATA.respaldos_rman || [];
+  const bad  = rman.filter(r=>!['COMPLETED','COMPLETED WITH WARNINGS'].includes(r.status||'')).length;
+  const last = rman[0] || {};
+
+  $('kpi-respaldos').innerHTML = [
+    {label:'Jobs 10 días', value:rman.length, cls:'info', sub:'total jobs RMAN'},
+    {label:'Jobs Fallidos', value:bad, cls:bad>0?'crit':'ok', sub:'status no COMPLETED'},
+    {label:'Último Respaldo', value:last.fin ? last.fin.substring(0,10) : '–', cls:rman.length===0?'crit':'ok', sub:last.status||'sin datos'},
+  ].map(k=>`<div class="kpi-card ${k.cls}"><div class="kpi-label">${k.label}</div><div class="kpi-value ${k.cls}">${k.value}</div><div class="kpi-sub">${k.sub}</div></div>`).join('');
+
+  // Timeline
+  const tl = $('timeline-rman');
+  if (tl) {
+    if (rman.length === 0) { tl.innerHTML = emptyState('Sin jobs RMAN en los últimos 10 días'); }
+    else {
+      tl.innerHTML = rman.slice(0,10).map(r => {
+        const ok = ['COMPLETED','COMPLETED WITH WARNINGS'].includes(r.status||'');
+        const cls = ok ? 'ok' : 'crit';
+        return `<div class="tl-item"><div class="tl-dot ${cls}"></div>
+          <div class="tl-content">
+            <div class="tl-title">${r.input_type||'–'} <span class="${tdColor(ok?'OK':'CRITICAL')}">[${r.status||'–'}]</span></div>
+            <div class="tl-meta">${r.inicio||'–'} → ${r.fin||'–'} | In: ${r.input_bytes||'–'} | Out: ${r.output_bytes||'–'}</div>
+          </div></div>`;
+      }).join('');
+    }
+  }
+
+  // Dona RMAN
+  const byStatus = rman.reduce((a,r)=>{ const s=r.status||'UNKNOWN'; a[s]=(a[s]||0)+1; return a; },{});
+  const lbls2 = Object.keys(byStatus);
+  mkChart('chart-rman-dona','doughnut',lbls2,
+    [{data:lbls2.map(l=>byStatus[l]),backgroundColor:COLORS.slice(0,lbls2.length),borderColor:'#0d1117',borderWidth:3}],
+    {cutout:'60%',plugins:{legend:{position:'right',labels:{color:'#8b949e',font:{size:11}}}}}
+  );
+
+  // Tabla
+  $('tabla-rman').innerHTML = buildTable(rman,[
+    {key:'inicio',label:'Inicio'},
+    {key:'fin',label:'Fin'},
+    {key:'status',label:'Estado',colorFn:r=>['COMPLETED','COMPLETED WITH WARNINGS'].includes(r.status)?'#3fb950':'#f85149'},
+    {key:'input_type',label:'Tipo'},
+    {key:'input_bytes',label:'Input'},
+    {key:'output_bytes',label:'Output'},
+    {key:'duracion',label:'Duración'},
+  ]);
+}
+
+// ─── RENDER: SEGURIDAD ──────────────────────────────────────────────────────
+function renderSeguridad() {
+  const users = DASH_DATA.usuarios_por_expirar || [];
+  const u30   = users.filter(u=>u.dias_para_expirar<=30).length;
+  const u15   = users.filter(u=>u.dias_para_expirar<=15).length;
+
+  $('kpi-seguridad').innerHTML = [
+    {label:'Por Expirar <30d', value:u30, cls:u30>0?'warn':'ok', sub:'usuarios'},
+    {label:'Por Expirar <15d', value:u15, cls:u15>0?'crit':'ok', sub:'urgente'},
+  ].map(k=>`<div class="kpi-card ${k.cls}"><div class="kpi-label">${k.label}</div><div class="kpi-value ${k.cls}">${k.value}</div><div class="kpi-sub">${k.sub}</div></div>`).join('');
+
+  $('tabla-usuarios-expirar').innerHTML = users.length===0 ? emptyState('✅ Sin usuarios próximos a expirar') :
+    buildTable(users,[
+      {key:'username',label:'Usuario'},
+      {key:'account_status',label:'Estado'},
+      {key:'profile',label:'Perfil'},
+      {key:'expiry_date',label:'Expira'},
+      {key:'dias_para_expirar',label:'Días Restantes',cls:'num',colorFn:r=>r.dias_para_expirar<=15?'#f85149':r.dias_para_expirar<=30?'#e3b341':'#3fb950'},
+    ]);
+
+  // Dona usuarios por estado
+  const allUsers = users;
+  if (allUsers.length > 0) {
+    const byStatus = allUsers.reduce((a,u)=>{ a[u.account_status]=(a[u.account_status]||0)+1; return a; },{});
+    const lbl3 = Object.keys(byStatus);
+    mkChart('chart-usuarios-dona','doughnut',lbl3,
+      [{data:lbl3.map(l=>byStatus[l]),backgroundColor:COLORS.slice(0,lbl3.length),borderColor:'#0d1117',borderWidth:3}],
+      {cutout:'60%',plugins:{legend:{position:'right',labels:{color:'#8b949e',font:{size:11}}}}}
+    );
+  }
+}
+
+// ─── RENDER: HALLAZGOS COMPLETOS ────────────────────────────────────────────
+let hallazgosData = [];
+function renderHallazgos() {
+  const bd=(DASH_DATA.semaforo_bd||[]).map(r=>({fase:'1-BD',...r}));
+  const grid=(DASH_DATA.semaforo_grid||[]).map(r=>({fase:'2-GRID',...r}));
+  const so=(DASH_DATA.semaforo_so||[]).map(r=>({fase:`3-SO ${r.node||''}`,...r}));
+  hallazgosData=[...bd,...grid,...so];
+  paintHallazgos(hallazgosData);
+}
+function paintHallazgos(rows) {
+  const tbody = document.querySelector('#tabla-hallazgos-full tbody');
+  if (!tbody) return;
+  if (rows.length === 0) { tbody.innerHTML = `<tr><td colspan="4">${emptyState()}</td></tr>`; return; }
+  tbody.innerHTML = rows.map(r =>
+    `<tr data-estado="${(r.estado||'').toUpperCase()}">
+      <td><span class="badge badge-info">${escHtml(r.fase||'BD')}</span></td>
+      <td><strong>${escHtml(r.bloque||'–')}</strong></td>
+      <td>${estadoBadge(r.estado)}</td>
+      <td style="max-width:600px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${escHtml(r.hallazgo||'')}">${escHtml(r.hallazgo||'–')}</td>
+    </tr>`
+  ).join('');
+}
+let filtroActivo = 'all';
+function filtrarHallazgos(filtro, btn) {
+  filtroActivo = filtro;
+  document.querySelectorAll('.filter-btn').forEach(b => { b.classList.remove('active-all','active-ok','active-warn','active-crit'); });
+  if (btn) btn.classList.add(`active-${filtro==='all'?'all':filtro==='OK'?'ok':filtro==='WARNING'?'warn':'crit'}`);
+  aplicarFiltros();
+}
+function buscarHallazgo(q) {
+  const s = $('filter-search');
+  if (s) s.value = q;
+  aplicarFiltros();
+}
+function aplicarFiltros() {
+  const q = ($('filter-search')?.value||'').toLowerCase();
+  let rows = hallazgosData;
+  if (filtroActivo !== 'all') rows = rows.filter(r=>(r.estado||'').toUpperCase()===filtroActivo);
+  if (q) rows = rows.filter(r=>(r.bloque||'').toLowerCase().includes(q)||(r.hallazgo||'').toLowerCase().includes(q));
+  paintHallazgos(rows);
+}
+
+// ─── INIT ───────────────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  try { renderHeader(); } catch(e){ console.error('header',e); }
+  try { renderKPIGlobal(); } catch(e){ console.error('kpi',e); }
+  try { renderSemaforoBD(); } catch(e){ console.error('semaforo',e); }
+  try { renderSQLTuning(); } catch(e){ console.error('sqltune',e); }
+  try { renderHallazgos(); } catch(e){ console.error('hallazgos',e); }
+  // Lazy render de otras secciones
+  document.querySelectorAll('.nav-tab').forEach(btn => {
+    const orig = btn.getAttribute('onclick');
+    btn.setAttribute('onclick', orig);
+  });
+});
+
+// Render secciones al cambiar de tab (lazy)
+const rendered = {};
+const origShowTab = window.showTab;
+window.showTab = function(name, btn) {
+  origShowTab ? origShowTab(name,btn) : null;
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+  const sec = document.getElementById('tab-' + name);
+  if (sec) sec.classList.add('active');
+  if (btn) btn.classList.add('active');
+  if (!rendered[name]) {
+    rendered[name] = true;
+    setTimeout(() => {
+      try {
+        if (name==='instancias') renderInstancias();
+        if (name==='sesiones')   renderSesiones();
+        if (name==='espacio')    renderEspacio();
+        if (name==='logs')       renderLogs();
+        if (name==='objetos')    renderObjetos();
+        if (name==='respaldos')  renderRespaldos();
+        if (name==='seguridad')  renderSeguridad();
+        if (name==='hallazgos')  renderHallazgos();
+      } catch(e) { console.error('render section', name, e); }
+    }, 50);
+  }
+};
+</script>
+
+<a style="position:fixed;right:12px;bottom:9px;font:12px Arial;color:white;background:#102538ed;padding:8px 12px;z-index:99999;border-radius:8px;text-decoration:none;border:1px solid #6a8a99" href="dashboards.html#catalogo">← Catálogo · Demo</a></body>
+</html>

@@ -5,13 +5,24 @@
 .area{max-width:1550px;margin:auto;padding:85px 6%;border-top:1px solid var(--line)}.row,.filters{flex-wrap:wrap}.filters{gap:8px;margin:24px 0;font-size:14px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));gap:22px}.card{display:flex;flex-direction:column;border-radius:14px;background:linear-gradient(140deg,#15273b,#0b1421);border:1px solid var(--line);overflow:hidden;transition:.3s;padding:24px 24px 0}.card:hover{transform:translateY(-5px);border-color:#8bcdec99}.card h3{margin-top:22px}.card p{font-size:14px}.card img{margin-top:auto;width:100%;border-radius:8px 8px 0 0;box-shadow:0 0 25px #0004;aspect-ratio:16/9}.card b{font-size:21px;font-weight:400}iframe{width:100%;height:clamp(510px,78vh,920px);border:1px solid var(--line);border-radius:12px;background:#101726}dialog{width:min(96vw,1450px);background:#0b1725;border:1px solid var(--line);border-radius:12px;padding:12px}dialog::backdrop{background:#000d}dialog img{width:100%;max-height:75vh;object-fit:contain}footer{padding:30px 6%;color:#95a8bf;border-top:1px solid var(--line);font-size:13px}
 @media(max-width:700px){header{padding:0 4%;height:62px}header img{width:88px}nav a,.back{font-size:12px}nav a:first-child{display:none}.back{padding:8px}.hero h1{padding:0 4%}#reel{padding:0 8vw;gap:3vw}#reel button{width:84vw}.area{padding:55px 5%}.filters button{padding:10px;font-size:13px}.controls{gap:6px}.hero p{font-size:15px}iframe{height:70vh}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+#gallery{overflow:hidden;margin:34px auto 16px;mask-image:linear-gradient(90deg,transparent,#000 6% 94%,transparent)}
+.strip,.set{position:relative;display:flex;width:max-content;gap:0}.strip+.strip{margin-top:15px}.tile{display:block;position:relative;overflow:hidden;border-radius:10px;width:clamp(245px,26vw,445px);aspect-ratio:2.05;padding:0;margin-right:16px;isolation:isolate}.tile img{width:100%;height:100%;object-fit:cover;object-position:top;transition:transform .8s}.tile:hover img,.card:hover img{transform:scale(1.06)}
+.card,.tile{transition:transform .24s,box-shadow .3s,border-color .3s;transform:perspective(1000px) rotateX(var(--cx,0deg)) rotateY(var(--cy,0deg));position:relative}
+:is(.card,.tile):is(:hover,:focus-visible){box-shadow:0 18px 36px #0006;border-color:#85cce5aa;transform:perspective(1000px) translateY(-3px) rotateX(var(--cx,0deg)) rotateY(var(--cy,0deg))}
+.card:after,.tile:after{content:"";inset:0;position:absolute;pointer-events:none;opacity:0;background:radial-gradient(circle at var(--mx,50%) var(--my,50%),#a1e5ff33,transparent 55%);transition:.3s}
+.card:hover:after,.tile:hover:after{opacity:1}.card img{transition:transform .65s}.card b{transition:.35s}.card:hover b{transform:translate(3px,-3px)}
+#cards{grid-template-columns:repeat(3,minmax(0,1fr))}#cards img[src^="demo"]{object-fit:cover;object-position:left top}
+#pager{justify-content:flex-end;margin-bottom:20px}#pager .dot{background:#395069;border:none;width:10px;height:10px;padding:0}#pager .dot[aria-pressed=true]{background:#a1daef;width:28px;border-radius:7px}
+dialog .cta{margin:8px 0}dialog img{display:block;max-height:68vh}#direct[hidden]{display:none}.tile:focus-visible{outline:2px solid white;outline-offset:-4px}
+@media(max-width:1000px){#cards{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:650px){#cards{grid-template-columns:1fr}.area{padding:38px 5%}#pager{justify-content:center}.tile{width:68vw}.filters{gap:5px}.hero{padding-bottom:22px}}
+@media(prefers-reduced-motion:reduce){.tile,.card,.card img,.tile img,.card b{transition:none!important;transform:none!important}}
 </style>
 <header><a href="./"><img src="d5a74ca803e9.webp" alt="JREM"></a><nav><a href="#inicio">Inicio</a><a href="#catalogo">Catálogo</a><a href="#flujos">Tecnologías</a></nav><a class="back" href="./">Portal ↗</a></header>
-<main><section id="inicio" class="hero"><small>JREM &nbsp; / &nbsp; Observabilidad</small><h1>Dashboards <span>multimotor</span></h1><p>Explora el rendimiento, la disponibilidad y la capacidad de tus bases de datos.</p><a href="#catalogo" class="cta">Explorar dashboards &nbsp; ↓</a><div id="reel" aria-label="Galería de diseños"></div><div class="controls"><button id="prev" aria-label="Anterior">←</button><output id="count"></output><button id="next" aria-label="Siguiente">→</button><button id="play" aria-label="Pausar carrusel">Ⅱ</button></div></section>
-<section id="catalogo" class="area"><small>02 / Catálogo</small><div class="row"><h2>Paneles interactivos</h2><a href="dba.html" class="back">Abrir JREM DBA ↗</a></div><p>Diez vistas con datos simulados. Selecciona un panel para explorar sus métricas.</p><div class="filters" id="filters"></div><div class="grid" id="cards"></div></section>
+<main><section id="inicio" class="hero"><small>JREM &nbsp; / &nbsp; Observabilidad</small><h1>Dashboards <span>multimotor</span></h1><p>Explora el rendimiento, la disponibilidad y la capacidad de tus bases de datos.</p><a href="#catalogo" class="cta">Explorar dashboards &nbsp; ↓</a><div id="gallery" aria-label="Galería de diseños"></div><div class="controls"><button id="prev" aria-label="Anterior">←</button><output id="count"></output><button id="next" aria-label="Siguiente">→</button><button id="play" aria-label="Pausar carrusel">Ⅱ</button></div></section>
+<section id="catalogo" class="area"><small>02 / Catálogo</small><div class="row"><h2>Paneles interactivos</h2><a href="dba.html" class="back">Abrir JREM DBA ↗</a></div><p>Ejemplos HTML con datos de demostración o métricas agregadas. Selecciona un panel para abrirlo.</p><div class="filters" id="filters"></div><div id="pager" class="controls"></div><div class="grid" id="cards"></div></section>
 <section id="flujos" class="area"><small>03 / Arquitectura</small><h2>Del origen al dashboard</h2><p>Flujos de referencia para diseñar paneles seguros. Selecciona un nodo para seguir sus conexiones.</p><div class="filters" id="tech"></div><div class="row"><p id="about"></p><a class="back" id="expand" target="_blank" rel="noopener">Ampliar diagrama ↗</a></div><iframe title="Flujo interactivo de Archify" loading="lazy" id="frame" allowfullscreen></iframe></section></main>
 <footer class="row">JREM · Diagramas generados con Archify<a href="#inicio">Volver arriba ↑</a></footer>
-<dialog id="photo"><div class="row"><small id="caption"></small><button onclick="photo.close()">Cerrar ×</button></div><img id="full" alt="Captura del dashboard"></dialog>
+<dialog id="photo"><div class="row"><small id="caption"></small><button onclick="photo.close()">Cerrar ×</button></div><a id="direct" class="cta">Abrir ejemplo ↗</a><img id="full" alt="Captura del dashboard"></dialog>
 <script>
 const views=[
 ['RESUMEN','Operación','Centro de control','Revisa instancias activas, disponibilidad, redundancia y alertas por motor y ambiente.'],
@@ -24,14 +35,54 @@ const views=[
 ['comparison','Rendimiento','Comparativa de bases','Contrasta el comportamiento de distintas bases del laboratorio durante el mismo intervalo.'],
 ['history','Capacidad','Histórico mensual','Examina ocupación, sesiones y tendencias mensuales con proyección de capacidad.'],
 ['all','Rendimiento','Análisis integral','Cruza latencia, volumen, transacciones y previsiones para investigar cambios de carga.']]
+const demos=[
+['flota','Operación','Command Center','Compara la salud de seis motores, cambia de ambiente y localiza las bases que requieren atención.'],
+['rac','Oracle RAC','Centro de decisión RAC','Recorre instancias, servicios de clúster, sesiones y almacenamiento en la plantilla V15 con referencias de laboratorio.'],
+['guard','Continuidad','Data Guard Health','Contrasta las secuencias generadas, recibidas y aplicadas. Explora el transporte y el proceso de recuperación MRP.'],
+['detalle','Oracle RAC','Detalle de base de datos','Inspecciona sesiones, bloqueos, esperas SQL y servicios RAC en una instantánea de dos nodos.'],
+['awr','Rendimiento','Perfil de carga AWR','Filtra las métricas por segundo o transacción y revisa los diez eventos con más tiempo de espera.'],
+['incidentes','Oracle RAC','Diagnóstico de incidentes','Examina los hallazgos por severidad y distingue problemas de base de datos, Grid y sistema operativo.'],
+['highup','Operación','HighUp DBMonitor','Aísla una de tres bases en el resumen de flota y compara su uso de CPU, memoria y estado de salud.'],
+['replica','Continuidad','Simulador de réplica','Alterna entre Oracle 12c y 19c y observa el impacto de un retraso en la aplicación de redo.'],
+['salud','Oracle RAC','Assessment ejecutivo','Consulta el estado de los respaldos, la seguridad, el espacio y los objetos de base de datos.']]
+const items=[...demos,...views],pic=v=>demos.includes(v)?'demo-'+v[0]+'.jpg':'db-'+v[0]+'.jpg',url=v=>demos.includes(v)?'demo-'+v[0]+'.html':'panel.html?tab='+v[0]
 const pics=['img1.1.png','01_Preview.png','img1.2.png','02_Preview.png','img1.3.png','03_Preview.png','img1.5.png','04_Preview.png','img1.6.PNG','05_Preview.png','img1.7.PNG','img1.4.png','img1.8.PNG']
-let pos=0,auto=!matchMedia('(prefers-reduced-motion: reduce)').matches
+let auto=!matchMedia('(prefers-reduced-motion: reduce)').matches
 const buttons=(box,labels,run)=>{labels.forEach((x,i)=>{let b=document.createElement('button');b.textContent=x;b.onclick=()=>{for(let y of box.children)y.setAttribute('aria-pressed',y===b);run(i)};box.append(b)});box.children[0].click()}
-buttons(filters,['Todos','Operación','Rendimiento','Capacidad'],i=>{cards.innerHTML=views.filter(x=>!i||x[1]===filters.children[i].textContent).map(([tab,g,title,p])=>`<a class="card" href="panel.html?tab=${tab}"><div class="row"><small>${g}</small><b>↗</b></div><h3>${title}</h3><p>${p}</p><img loading="lazy" src="db-${tab}.jpg" alt=""></a>`).join('')})
+const motion=matchMedia('(prefers-reduced-motion: reduce)')
+function tilt(b){
+ if(motion.matches||!matchMedia('(hover:hover)').matches)return
+ b.onpointermove=e=>{let r=b.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;for(let [k,v] of Object.entries({cx:(.5-y)*16+'deg',cy:(x-.5)*16+'deg',mx:x*100+'%',my:y*100+'%'}))b.style.setProperty('--'+k,v)}
+ b.onpointerleave=()=>b.removeAttribute('style')
+}
+let collection=items,page=0
+function draw(n){
+ const total=Math.ceil(collection.length/6);page=(n+total)%total
+ cards.innerHTML=collection.slice(page*6,page*6+6).map(v=>`<a class="card" href="${url(v)}"><div class="row"><small>${v[1]}</small><b>↗</b></div><h3>${v[2]}</h3><p>${v[3]}</p><img loading="lazy" src="${pic(v)}" alt=""></a>`).join('')
+ Array.from(cards.children).forEach(tilt)
+ if(!motion.matches)cards.animate([{opacity:.25,transform:'translateX(32px)'},{opacity:1,transform:'none'}],380)
+ pager.replaceChildren()
+ if(total>1)for(let i=-1;i<=total;i++){let b=document.createElement('button'),dot=i>=0&&i<total;b.textContent=dot?'':i<0?'←':'→';b.ariaLabel=dot?'Página '+(i+1):i<0?'Página anterior':'Página siguiente';if(dot){b.className='dot';b.setAttribute('aria-pressed',i===page)}b.onclick=()=>{draw(dot?i:page+(i<0?-1:1));pager.children[i+1]?.focus({preventScroll:true})};pager.append(b)}
+}
+buttons(filters,['Todos','Ejemplos HTML','Oracle RAC','Continuidad','Operación','Rendimiento','Capacidad'],i=>{collection=i===0?items:i===1?demos:items.filter(v=>v[1]===filters.children[i].textContent);draw(0)})
 buttons(tech,['Prometheus y Grafana','API y seguridad','Kafka','Power BI'],i=>{frame.src=expand.href='flujo'+i+'.html';about.textContent=['Recolección de métricas y alertas por servidor.','Identidad, permisos y consultas parametrizadas.','Procesamiento de eventos y recuperación de errores.','Preparación de datos y seguridad por fila.'][i]})
-pics.forEach((src,i)=>{const b=document.createElement('button');b.innerHTML=`<img loading="${i<3?'eager':'lazy'}" src="${src}" alt="Ampliar captura ${i+1}">`;b.onclick=()=>{full.src=src;caption.textContent='Galería · '+(i+1)+' / '+pics.length;photo.showModal()};reel.append(b)})
-function show(){count.textContent=String(pos+1).padStart(2,'0')+' / 13';Array.from(reel.children).forEach((b,i)=>b.classList.toggle('active',i===pos));play.textContent=auto?'Ⅱ':'▶';play.setAttribute('aria-label',auto?'Pausar carrusel':'Reanudar carrusel')}
-function move(n){pos=(pos+n+pics.length)%pics.length;reel.scrollTo({left:pos*(reel.children[1].offsetLeft-reel.children[0].offsetLeft),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});show()}
-reel.onscroll=()=>{pos=Math.round(reel.scrollLeft/(reel.children[1].offsetLeft-reel.children[0].offsetLeft));show()};prev.onclick=()=>move(-1);next.onclick=()=>move(1);play.onclick=()=>{auto=!auto;show()};show();move(1)
-setInterval(()=>{if(auto&&!photo.open&&!document.hidden&&!reel.matches(':hover,:focus-within')&&reel.getBoundingClientRect().bottom>0)move(1)},4700)
+
+const shots=[...demos.map(v=>[pic(v),v[2],url(v)]),...pics.map((v,i)=>[v,'Diseño '+(i+1),''])]
+let strips=[],animations=[],paused=false,visible=true
+function preview([src,title,href]){full.src=src;caption.textContent=title;direct.hidden=!href;if(href)direct.href=href;photo.showModal();sync()}
+for(let i=0;i<2;i++){
+ const strip=document.createElement('div');strip.className='strip';gallery.append(strip);strips.push(strip)
+ const set=document.createElement('div');set.className='set';strip.append(set)
+ for(let shot of shots.filter((_,j)=>j%2===i)){
+ const b=document.createElement('button');b.className='tile';b.innerHTML=`<img src="${shot[0]}" alt="Ampliar · ${shot[1]}">`;b.onclick=()=>preview(shot);tilt(b);set.append(b)}
+ const clone=set.cloneNode(true);clone.setAttribute('aria-hidden','true');strip.append(clone);Array.from(clone.children).forEach((b,k)=>{b.tabIndex=-1;b.onclick=set.children[k].onclick;tilt(b)})
+ const a=strip.animate([{transform:'translateX(0)'},{transform:'translateX(-50%)'}],{duration:64000,iterations:Infinity,direction:i?'reverse':'normal'});a.currentTime=i?25500:1600;animations.push(a)
+}
+function sync(){for(const a of animations)auto&&!paused&&!photo.open&&visible&&!document.hidden?a.play():a.pause();play.textContent=auto?'Ⅱ':'▶';play.ariaLabel=auto?'Pausar carrusel':'Reanudar carrusel';count.textContent=shots.length+' capturas'}
+function shift(k){animations.forEach((a,i)=>a.currentTime=Math.max(0,(a.currentTime+64000+(i?-1:1)*k*64000/11)%64000))}
+prev.onclick=()=>shift(-1);next.onclick=()=>shift(1);play.onclick=()=>{auto=!auto;sync()};photo.onclose=sync
+gallery.onpointerenter=e=>{if(e.pointerType==='mouse'){paused=true;sync()}};gallery.onpointerleave=()=>{paused=false;sync()}
+gallery.onfocusin=e=>{paused=true;sync();if(e.target.matches(':focus-visible')){gallery.scrollLeft=0;const i=strips.indexOf(e.target.closest('.strip')),x=e.target.offsetLeft/e.target.parentElement.offsetWidth;animations[i].currentTime=(i?1-x:x)*64000}}
+gallery.onfocusout=()=>{paused=false;sync()};document.addEventListener('visibilitychange',sync);new IntersectionObserver(([e])=>{visible=e.isIntersecting;sync()}).observe(gallery)
+let start;gallery.ontouchstart=e=>start=e.touches[0].clientX;gallery.ontouchend=e=>{let dx=start-e.changedTouches[0].clientX;if(Math.abs(dx)>40)shift(Math.sign(dx))};sync()
 </script></html>

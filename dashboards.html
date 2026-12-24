@@ -39,13 +39,44 @@ main,footer{position:relative}.hero{background:none}#tech{display:flex;gap:7px;f
 #flujos{max-width:1850px;padding-inline:2.4%}#archframe{display:block;width:100%;height:650px;border:1px solid var(--line);border-radius:15px;background:#081322}
 .archline{margin:10px 0 14px;align-items:center}.archline p{font-size:13px;margin:0;max-width:70%}.viewer-credit{font-size:12px;text-align:right;margin:12px 0}.viewer-credit a{text-decoration:underline}
 @media(max-width:700px){#flujos{padding-inline:3%}.archline p{max-width:100%;font-size:12px}.archline{gap:8px}.archline a{margin-left:auto}#archframe{border-radius:10px}}
+
+html{scrollbar-width:none}html::-webkit-scrollbar{width:0;height:0}
+header .back{margin-left:auto}#contact-open{min-width:190px;border:1px solid #dbeeff;box-shadow:0 10px 32px #0003}
+#contact{width:min(94vw,520px);max-height:calc(100dvh - 26px);padding:clamp(20px,4vw,30px);overflow:auto;background:linear-gradient(145deg,#172b40,#0a1523 75%);color:#eef4fb;box-shadow:0 30px 100px #0008}
+#contact h2{font-size:clamp(25px,5vw,36px);letter-spacing:-.035em;margin:6px 0}#contact p{font-size:13px;margin:8px 0 15px;line-height:1.53}
+.contact-top{display:flex;align-items:flex-start;justify-content:space-between;gap:15px}.contact-top button{padding:7px 10px;border-radius:8px;font-size:19px}
+#contact-form{display:grid;gap:13px}#contact-form label{font-size:13px;font-weight:600;display:grid;gap:6px;color:#e2eaf3}
+#contact-form input,#contact-form textarea,#contact-form select{font:inherit;border:1px solid #a7cff545;border-radius:7px;padding:11px;color:#eef4fb;background:#071320;width:100%;min-width:0}
+#contact-form textarea{resize:vertical;min-height:80px;max-height:180px}
+#contact-form :is(input,textarea,select):focus-visible{outline:2px solid #9dd9ee;outline-offset:2px}
+.contact-method{border:1px solid #a7cff52b;border-radius:9px;padding:10px 12px;background:#0d1e2d}
+.contact-method strong{font-size:13px}.contact-method p{margin:5px 0 0!important;color:#bccbda}.contact-actions{display:grid;gap:8px}.contact-actions button{width:100%;font-weight:600;min-height:43px}.contact-actions .cta{margin:0}
+#contact-status{min-height:1.35em;margin:0;color:#b8e5f8;overflow-wrap:anywhere;font-size:13px;line-height:1.45}
+#contact-status:empty{display:none}#contact-status[data-error="true"]{color:#ffbfc0}#contact-note{font-size:11.5px!important;margin:0;color:#a8bbce}
+#contact [hidden]{display:none!important}
+@media(max-width:650px){#contact{width:94vw}#gallery{margin-top:25px}.tile{width:71vw}#contact-form{gap:10px}}
 </style><body><canvas id="fx" aria-hidden="true"></canvas>
-<header><a href="./"><img src="d5a74ca803e9.webp" alt="JREM"></a><nav><a href="#inicio">Inicio</a><a href="#catalogo">Catálogo</a><a href="#flujos">Tecnologías</a></nav><a class="back" href="./">Portal ↗</a></header>
-<main><section id="inicio" class="hero"><small>JREM &nbsp; / &nbsp; Observabilidad</small><h1>Dashboards <span>multimotor</span></h1><p>Explora el rendimiento, la disponibilidad y la capacidad de tus bases de datos.</p><a href="#catalogo" class="cta">Explorar dashboards &nbsp; ↓</a><div id="gallery" aria-label="Galería de diseños"></div><div class="controls"><button id="prev" aria-label="Anterior">←</button><output id="count"></output><button id="next" aria-label="Siguiente">→</button><button id="play" aria-label="Pausar carrusel">Ⅱ</button></div></section>
+<header><a href="./"><img src="d5a74ca803e9.webp" alt="JREM"></a><a class="back" href="./">Portal ↗</a></header>
+<main><section id="inicio" class="hero"><small>JREM &nbsp; / &nbsp; Observabilidad</small><h1>Dashboards <span>multimotor</span></h1><p>Explora el rendimiento, la disponibilidad y la capacidad de tus bases de datos.</p><button id="contact-open" class="cta" type="button">Contáctanos</button><div id="gallery" aria-label="Galería de diseños"></div><div class="controls"><button id="prev" aria-label="Anterior">←</button><output id="count"></output><button id="next" aria-label="Siguiente">→</button><button id="play" aria-label="Pausar carrusel">Ⅱ</button></div></section>
 <section id="catalogo" class="area"><small>02 / Catálogo</small><div class="row"><h2>Paneles interactivos</h2><a href="dba.html" class="back">Abrir JREM DBA ↗</a></div><p>Ejemplos HTML con datos de demostración o métricas agregadas. Selecciona un panel para abrirlo.</p><div class="filters" id="filters"></div><div id="pager" class="controls"></div><div class="grid" id="cards"></div></section>
 <section id="flujos" class="area"><small>03 / Arquitectura</small><h2>Del origen al dashboard</h2><p>Arquitecturas de referencia de JREM. Selecciona un modelo, explora sus nodos y analiza la ruta de los datos.</p><div id="tech"></div><div class="row archline"><p>Usa el índice para localizar un componente, o el zoom y el modo de presentación para explorar el diagrama.</p><a id="archopen" class="back" target="_blank" rel="noopener">Abrir visor independiente ↗</a></div><iframe id="archframe" title="Visor interactivo de arquitectura JREM" loading="lazy" allowfullscreen></iframe><p class="viewer-credit">Visor basado en Archify · <a href="archify-license.txt" target="_blank" rel="noopener">Licencia y atribuciones</a></p></section></main>
 <footer class="row">JREM · Arquitectura y observabilidad<a href="#inicio">Volver arriba ↑</a></footer>
 <dialog id="photo"><div class="row"><small id="caption"></small><button onclick="photo.close()">Cerrar ×</button></div><a id="direct" class="cta">Abrir ejemplo ↗</a><img id="full" alt="Captura del dashboard"></dialog>
+
+<dialog id="contact" aria-labelledby="contact-title">
+<div class="contact-top"><div><small>JREM / Contacto</small><h2 id="contact-title">Contáctanos</h2></div><button id="contact-close" type="button" aria-label="Cerrar formulario">×</button></div>
+<p>Déjanos tus datos para consultar sobre los dashboards, colaborar o conocer el ecosistema JREM.</p>
+<form id="contact-form">
+<label>Nombre completo<input id="contact-name" name="name" autocomplete="name" maxlength="100" required placeholder="Tu nombre"></label>
+<label>Correo electrónico<input id="contact-email" name="email" type="email" autocomplete="email" maxlength="254" required placeholder="correo@ejemplo.com"></label>
+<label>Motivo de contacto<select id="contact-reason" name="reason"><option>Información sobre dashboards</option><option>Colaboración y proyectos</option><option>Consulta técnica</option><option>Otro</option></select></label>
+<label>Mensaje (opcional)<textarea id="contact-message" name="message" maxlength="1200" placeholder="Cuéntanos cómo podemos ayudarte"></textarea></label>
+<div class="contact-method"><strong id="contact-method-label">Verificación por correo · pendiente de activación</strong><p id="contact-method-text">El formato del correo se valida aquí. La verificación automática requiere conectar un proveedor de autenticación; SMS no está habilitado.</p></div>
+<div class="contact-actions"><button id="contact-verify" type="button" hidden>Enviar enlace de verificación</button><button class="cta" id="contact-send" type="submit">Abrir mi correo para enviar</button></div>
+<p id="contact-status" role="status" aria-live="polite"></p>
+<p id="contact-note">Tus datos se mantienen en el formulario hasta que decidas enviarlos desde tu cliente de correo. JREM no confirma la recepción automáticamente.</p>
+</form>
+</dialog>
 <script>
 const views=[
 ['RESUMEN','Operación','Centro de control','Revisa instancias activas, disponibilidad, redundancia y alertas por motor y ambiente.'],
@@ -68,7 +99,8 @@ const demos=[
 ['highup','Operación','HighUp DBMonitor','Aísla una de tres bases en el resumen de flota y compara su uso de CPU, memoria y estado de salud.'],
 ['replica','Continuidad','Simulador de réplica','Alterna entre Oracle 12c y 19c y observa el impacto de un retraso en la aplicación de redo.'],
 ['salud','Oracle RAC','Assessment ejecutivo','Consulta el estado de los respaldos, la seguridad, el espacio y los objetos de base de datos.']]
-const items=[...demos,...views],pic=v=>demos.includes(v)?'demo-'+v[0]+'.jpg':'db-'+v[0]+'.jpg',url=v=>demos.includes(v)?'demo-'+v[0]+'.html':'panel.html?tab='+v[0]
+const newDashboards=[["01-database-performance","Rendimiento","Database Performance Analytics","Analiza el rendimiento SQL, tasa de consultas, latencia, errores, E/S y eventos de espera por base."],["02-business-intelligence","Business Intelligence","Business Intelligence","Explora ventas, rentabilidad, regiones, categorías de producto y previsiones ejecutivas."],["03-dataops","DataOps","Data Engineering & DataOps","Inspecciona linaje, ejecución de pipelines, duración, dependencias y estado de procesos de datos."],["04-compliance","Seguridad","Data Security & Compliance","Consulta cobertura normativa, evidencias, expedientes, revisiones y controles de cumplimiento."],["05-cloud-infrastructure","Cloud","Infrastructure & Cloud Engineering","Analiza tráfico, métricas de infraestructura, despliegues, pods y recursos en Kubernetes."],["06-data-governance","Gobierno de datos","Data Governance & Data Quality","Explora linaje, reglas de calidad, scorecards y solicitudes de gobierno de datos."],["07-finops","FinOps","FinOps & Resource Optimization","Compara gastos, presupuesto, ahorro por cuenta y escenarios de optimización de recursos."],["08-availability-dr","Continuidad","High Availability & Disaster Recovery","Visualiza topología, estado de instancias, bases primarias y standby para continuidad operativa."],["09-aiops","AIOps","Artificial Intelligence & AIOps","Explora pronósticos de carga, confianza predictiva, correlaciones y recomendaciones simuladas."],["10-modernization","Modernización","Migration & Modernization","Revisa la preparación para modernizar, impacto por área y avance de la transformación."]];
+const items=[...newDashboards,...demos,...views],pic=v=>newDashboards.includes(v)?v[0]+'.webp':demos.includes(v)?'demo-'+v[0]+'.jpg':'db-'+v[0]+'.jpg',url=v=>newDashboards.includes(v)?v[0]+'.html':demos.includes(v)?'demo-'+v[0]+'.html':'panel.html?tab='+v[0]
 const pics=['img1.1.png','01_Preview.png','img1.2.png','02_Preview.png','img1.3.png','03_Preview.png','img1.5.png','04_Preview.png','img1.6.PNG','05_Preview.png','img1.7.PNG','img1.4.png','img1.8.PNG']
 let auto=!matchMedia('(prefers-reduced-motion: reduce)').matches
 const buttons=(box,labels,run)=>{labels.forEach((x,i)=>{let b=document.createElement('button');b.textContent=x;b.onclick=()=>{for(let y of box.children)y.setAttribute('aria-pressed',y===b);run(i)};box.append(b)});box.children[0].click()}
@@ -87,7 +119,7 @@ function draw(n){
  pager.replaceChildren()
  if(total>1)for(let i=-1;i<=total;i++){let b=document.createElement('button'),dot=i>=0&&i<total;b.textContent=dot?'':i<0?'←':'→';b.ariaLabel=dot?'Página '+(i+1):i<0?'Página anterior':'Página siguiente';if(dot){b.className='dot';b.setAttribute('aria-pressed',i===page)}b.onclick=()=>{draw(dot?i:page+(i<0?-1:1));pager.children[i+1]?.focus({preventScroll:true})};pager.append(b)}
 }
-buttons(filters,['Todos','Ejemplos HTML','Oracle RAC','Continuidad','Operación','Rendimiento','Capacidad'],i=>{collection=i===0?items:i===1?demos:items.filter(v=>v[1]===filters.children[i].textContent);draw(0)})
+buttons(filters,['Todos','Nuevos dashboards','Ejemplos HTML','Oracle RAC','Continuidad','Operación','Rendimiento','Capacidad'],i=>{collection=i===0?items:i===1?newDashboards:i===2?[...newDashboards,...demos]:items.filter(v=>v[1]===filters.children[i].textContent);draw(0)})
 const titles32=["Arquitectura JREM", "Redes", "Sistema operativo", "Seguridad", "Conexiones", "Almacenamiento", "Automatización", "Prometheus y Grafana", "API y permisos", "Kafka", "Power BI"];
 const af=document.getElementById('archframe'),ao=document.getElementById('archopen');
 let ready32=false,model32=0;
@@ -112,22 +144,88 @@ function jremLoop(c,fn){let t=0;function frame31(now){if(now-t>=40){fn(Math.min(
 })();
 
 
-const shots=[...demos.map(v=>[pic(v),v[2],url(v)]),...pics.map((v,i)=>[v,'Diseño '+(i+1),''])]
+const dashShot=v=>[pic(v),v[2],url(v)]
+const shots=[...([1,6,0,5,2,8,3,7,4,9].map(i=>dashShot(newDashboards[i]))),...demos.map(dashShot),...pics.map((v,i)=>[v,'Diseño '+(i+1),''])]
 let strips=[],animations=[],paused=false,visible=true
 function preview([src,title,href]){full.src=src;caption.textContent=title;direct.hidden=!href;if(href)direct.href=href;photo.showModal();sync()}
 for(let i=0;i<2;i++){
  const strip=document.createElement('div');strip.className='strip';gallery.append(strip);strips.push(strip)
  const set=document.createElement('div');set.className='set';strip.append(set)
- for(let shot of shots.filter((_,j)=>j%2===i)){
- const b=document.createElement('button');b.className='tile';b.innerHTML=`<img src="${shot[0]}" alt="Ampliar · ${shot[1]}">`;b.onclick=()=>preview(shot);tilt(b);set.append(b)}
- const clone=set.cloneNode(true);clone.setAttribute('aria-hidden','true');strip.append(clone);Array.from(clone.children).forEach((b,k)=>{b.tabIndex=-1;b.onclick=set.children[k].onclick;tilt(b)})
- const a=strip.animate([{transform:'translateX(0)'},{transform:'translateX(-50%)'}],{duration:64000,iterations:Infinity,direction:i?'reverse':'normal'});a.currentTime=i?25500:1600;animations.push(a)
+ let cells=shots.filter((_,j)=>j%2===i);
+ for(let [k,shot] of cells.entries()){
+ const b=document.createElement('button');b.className='tile';b.innerHTML=`<img src="${shot[0]}" alt="Ampliar · ${shot[1]}" loading="${k<4?'eager':'lazy'}" decoding="async">`;b.onclick=()=>preview(shot);tilt(b);set.append(b)}
+ const clone=set.cloneNode(true);clone.setAttribute('aria-hidden','true');strip.append(clone);Array.from(clone.children).forEach((b,k)=>{b.tabIndex=-1;b.querySelector('img').loading='lazy';b.onclick=set.children[k].onclick;tilt(b)})
+ const a=strip.animate([{transform:'translateX(0)'},{transform:'translateX(-50%)'}],{duration:64000,iterations:Infinity,direction:i?'reverse':'normal'});a.currentTime=i?63500:1600;animations.push(a)
 }
-function sync(){for(const a of animations)auto&&!paused&&!photo.open&&visible&&!document.hidden?a.play():a.pause();play.textContent=auto?'Ⅱ':'▶';play.ariaLabel=auto?'Pausar carrusel':'Reanudar carrusel';count.textContent=shots.length+' capturas'}
-function shift(k){animations.forEach((a,i)=>a.currentTime=Math.max(0,(a.currentTime+64000+(i?-1:1)*k*64000/11)%64000))}
+function sync(){for(const a of animations)auto&&!paused&&!photo.open&&!document.getElementById('contact').open&&visible&&!document.hidden?a.play():a.pause();play.textContent=auto?'Ⅱ':'▶';play.ariaLabel=auto?'Pausar carrusel':'Reanudar carrusel';count.textContent=shots.length+' capturas'}
+function shift(k){animations.forEach((a,i)=>a.currentTime=Math.max(0,(a.currentTime+64000+(i?-1:1)*k*64000/Math.ceil(shots.length/2))%64000))}
 prev.onclick=()=>shift(-1);next.onclick=()=>shift(1);play.onclick=()=>{auto=!auto;sync()};photo.onclose=sync
 gallery.onpointerenter=e=>{if(e.pointerType==='mouse'){paused=true;sync()}};gallery.onpointerleave=()=>{paused=false;sync()}
 gallery.onfocusin=e=>{paused=true;sync();if(e.target.matches(':focus-visible')){gallery.scrollLeft=0;const i=strips.indexOf(e.target.closest('.strip')),x=e.target.offsetLeft/e.target.parentElement.offsetWidth;animations[i].currentTime=(i?1-x:x)*64000}}
 gallery.onfocusout=()=>{paused=false;sync()};document.addEventListener('visibilitychange',sync);new IntersectionObserver(([e])=>{visible=e.isIntersecting;sync()}).observe(gallery)
 let start;gallery.ontouchstart=e=>start=e.touches[0].clientX;gallery.ontouchend=e=>{let dx=start-e.changedTouches[0].clientX;if(Math.abs(dx)>40)shift(Math.sign(dx))};sync()
+
+// Contact: mailto is always a real manual alternative, never a simulated delivery.
+// Replace null with the Firebase web config from the owner's project to enable verified email.
+const contactFirebaseConfig = null;
+const contactDialog=document.getElementById('contact'),contactForm=document.getElementById('contact-form'),
+ contactEmail=document.getElementById('contact-email'),contactName=document.getElementById('contact-name'),
+ contactStatus=document.getElementById('contact-status'),contactVerify=document.getElementById('contact-verify');
+const setContactStatus=(message,error=false)=>{contactStatus.textContent=message;contactStatus.dataset.error=String(error)};
+const showContact=()=>{if(!contactDialog.open)contactDialog.showModal();sync();};
+document.getElementById('contact-open').addEventListener('click',showContact);
+document.getElementById('contact-close').addEventListener('click',()=>contactDialog.close());
+contactDialog.addEventListener('close',()=>{sync();document.getElementById('contact-open').focus({preventScroll:true})});
+contactForm.addEventListener('submit',e=>{
+ e.preventDefault();if(!contactForm.reportValidity())return;
+ const data=new FormData(contactForm);
+ const subject='JREM · '+data.get('reason');
+ const body='Nombre: '+data.get('name')+'\nCorreo: '+data.get('email')+'\nMotivo: '+data.get('reason')+'\n\n'+data.get('message');
+ setContactStatus('Se preparó el mensaje. Confirma el envío en tu aplicación de correo; aún no se ha enviado.');
+ window.location.href='mailto:jesus.enciso.cns@gmail.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+});
+// Firebase passwordless email link: the SDK loads only after owner configuration and visitor action.
+// No passwords or service-account credentials belong in the static page.
+let contactAuthPromise;
+const contactEnabled=Boolean(contactFirebaseConfig?.apiKey&&contactFirebaseConfig?.authDomain&&contactFirebaseConfig?.projectId&&contactFirebaseConfig?.appId);
+async function getContactAuth(){
+ if(!contactAuthPromise)contactAuthPromise=Promise.all([
+ import('https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js'),
+ import('https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js')
+ ]).then(([app,auth])=>({auth:auth.getAuth(app.initializeApp(contactFirebaseConfig,'jrem-contact')),sdk:auth})).catch(e=>{contactAuthPromise=null;throw e});
+ return contactAuthPromise
+}
+if(contactEnabled){
+ contactVerify.hidden=false;
+ document.getElementById('contact-method-label').textContent='Verificación por correo electrónico';
+ document.getElementById('contact-method-text').textContent='Envía un enlace seguro a tu correo para confirmar que te pertenece. SMS no habilitado.';
+ document.getElementById('contact-note').textContent='La verificación utiliza Firebase Authentication. Solo se comparte tu correo con el proveedor cuando solicitas el enlace. Tu consulta se envía manualmente desde tu cliente de correo.';
+ let callbackPage=new URL(location.href),returnPage=new URL(location.pathname,location.origin);
+ contactVerify.addEventListener('click',async()=>{
+  if(!contactEmail.reportValidity())return;
+  contactVerify.disabled=true;setContactStatus('Solicitando enlace de verificación…');
+  try{
+   const {auth,sdk}=await getContactAuth();
+   if(sdk.isSignInWithEmailLink(auth,location.href)){
+    const result=await sdk.signInWithEmailLink(auth,contactEmail.value.trim(),location.href);
+    if(!result.user.emailVerified)throw new Error('verification pending');
+    history.replaceState(null,'',returnPage.href);setContactStatus('Correo verificado correctamente. Ya puedes enviarnos tu consulta.');
+    contactVerify.hidden=true;
+   }else{
+    await sdk.sendSignInLinkToEmail(auth,contactEmail.value.trim(),{url:returnPage.href,handleCodeInApp:true});
+    try{sessionStorage.setItem('jremEmailVerification',contactEmail.value.trim())}catch{}
+    setContactStatus('Enlace solicitado. Revisa tu bandeja de entrada y correo no deseado.');
+   }
+  }catch(e){
+   setContactStatus(e.code==='auth/too-many-requests'||e.code==='auth/quota-exceeded'?'Límite de solicitudes alcanzado. Intenta más tarde.':'No fue posible completar la verificación. Comprueba el correo o vuelve a intentarlo.',true);
+  }finally{contactVerify.disabled=false}
+ });
+ if(callbackPage.searchParams.has('oobCode')||callbackPage.searchParams.get('mode')==='signIn'){
+  showContact();
+  try{contactEmail.value=sessionStorage.getItem('jremEmailVerification')||'';sessionStorage.removeItem('jremEmailVerification')}catch{}
+  contactVerify.textContent='Confirmar mi correo';
+  setContactStatus('Introduce el correo al que se envió el enlace y confirma la verificación.');
+ }
+}
+
 </script></html>

@@ -1,0 +1,94 @@
+/* JREM · original Archify palettes govern both representations. */
+#node-view{display:flex;align-items:center;border:1px solid var(--panel-border);border-radius:11px;padding:2px;background:var(--panel);gap:2px}
+.toolbar #node-view button{min-height:30px;height:30px;display:flex;align-items:center;gap:5px;padding:0 9px;justify-content:center;white-space:nowrap;color:var(--text-muted);border-radius:8px;font-size:12px;line-height:1}
+#node-view button::before{display:none}
+#node-view button[aria-pressed=true],#node-view button:hover{background:color-mix(in srgb,var(--frontend-stroke) 15%,var(--panel));color:var(--text)}
+#node-view button[aria-pressed=true] svg{color:var(--frontend-stroke)}
+#node-view svg{display:block;width:16px;height:16px;min-width:0;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
+svg [data-tech] > svg{width:30px;height:30px;min-width:0}
+svg [data-tech]{transition:filter .18s}
+svg [data-node-id]:is(:focus-visible,:hover,[aria-pressed=true]) [data-tech]{filter:drop-shadow(0 0 4px var(--tone))}
+html:not([data-embed=true]) .toolbar{flex-wrap:wrap;align-items:center}
+html:not([data-embed=true]) .container > .header{padding-right:575px}
+html.jrem-frame:not([data-present=true]) body{padding:12px}
+html.jrem-frame:not([data-present=true]) .toolbar{right:12px;top:12px}
+html.jrem-frame:not([data-present=true]) .header{min-height:52px;margin-bottom:8px}
+html.jrem-frame .header-row{margin-bottom:4px}
+html.jrem-frame h1{font-size:1.2rem}
+html.jrem-frame .subtitle{font-size:.8rem}
+html.jrem-frame .diagram-container{padding:8px 10px calc(8px + var(--archify-nav-reserve))}
+html.jrem-frame .diagram-nav{bottom:7px;right:8px}
+html.jrem-frame{scrollbar-width:thin;scrollbar-color:var(--panel-border) transparent}
+@media(min-width:1120px){
+  html.jrem-frame[data-reader-rail=true] .reader-rail{overflow:auto;max-height:calc(100dvh - 84px);scrollbar-width:thin;scrollbar-color:var(--panel-border) transparent}
+  html.jrem-frame[data-reader-rail=true] .node-outline-list{max-height:none;overflow:visible}
+  html.jrem-frame:not([data-present=true]) .diagram-container{height:calc(100dvh - 84px);min-height:350px;display:flex;align-items:center;justify-content:center}
+  html.jrem-frame:not([data-present=true]) .diagram-container>svg{width:100%;min-width:0;height:100%;max-width:100%}
+}
+/* Presentation is an independent viewport, never part of the reading layout. */
+html[data-present=true]:not([data-embed=true]) :is(.reader-rail,#jrem-fit,.rail-reveal,.page-feedback){display:none!important}
+html[data-present=true]:not([data-embed=true]){overflow:hidden;overscroll-behavior:none}
+html[data-present=true]:not([data-embed=true]) body{padding:12px}
+html[data-present=true]:not([data-embed=true]) .container{height:calc(100dvh - 24px);gap:8px}
+html[data-present=true]:not([data-embed=true]) .toolbar{top:12px;right:12px}
+html[data-present=true]:not([data-embed=true]) .header{min-height:46px}
+html[data-present=true]:not([data-embed=true]) .header h1{font-size:1.2rem}
+html[data-present=true]:not([data-embed=true]) .diagram-container{padding:6px 8px calc(8px + var(--archify-nav-reserve));overflow:hidden}
+html[data-present=true]:not([data-embed=true]) .diagram-container[data-wide-diagram]>svg{width:100%!important;height:100%!important;min-width:0!important;max-width:none}
+html[data-present=true] .diagram-nav{bottom:7px}
+html[data-present=true] .diagram-container.is-pannable{touch-action:none}
+@media(max-width:1119px){
+  html:not([data-embed=true]):not([data-present=true]) .toolbar{position:relative;inset:auto;justify-content:flex-end;margin:0 0 8px;gap:5px}
+  html:not([data-embed=true]):not([data-present=true]) .container .header{padding:0}
+  html[data-present=true]:not([data-embed=true]) .header{padding:0 550px 0 0}
+  html[data-present=true] .header .subtitle,html[data-present=true] .header-row::after{display:none}
+}
+@media(max-width:940px){
+  html[data-present=true]:not([data-embed=true]) .header{padding:50px 0 0}
+  html[data-present=true] .header h1{font-size:1rem}
+  html[data-present=true] .toolbar{justify-content:flex-end}
+}
+@media(max-width:800px){
+  html:not([data-embed=true]) .toolbar{width:100%;gap:4px;justify-content:center}
+  html.jrem-frame:not([data-present=true]) body{padding:8px}
+  html[data-present=true]:not([data-embed=true]) .toolbar{right:8px;top:6px;width:calc(100% - 16px);justify-content:center}
+  html.jrem-frame:not([data-present=true]) .diagram-container[data-wide-diagram=true]{overflow-x:auto;padding-bottom:calc(10px + var(--archify-nav-reserve))}
+  html.jrem-frame #jrem-fit{font-size:11px}
+  html:not([data-embed=true]) .diagram-nav{max-width:calc(100% - 12px);right:6px;bottom:6px}
+}
+@media(max-width:585px){
+  html:not([data-embed=true]) .toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto;justify-items:center;row-gap:1px;max-width:none}
+  #node-view{grid-column:1/-1;justify-self:stretch}
+  #node-view button{flex:1;min-height:34px}
+  html:not([data-embed=true]) .toolbar .toolbar-group{width:100%;padding-inline:2px;gap:1px;justify-content:space-evenly}
+  html:not([data-embed=true]) .toolbar .toolbar-group>button,
+  html:not([data-embed=true]) #btn-preset,html:not([data-embed=true]) #btn-export{padding-inline:5px;min-width:0;gap:4px;font-size:12px}
+  html:not([data-embed=true]) .toolbar #btn-theme{width:48px}
+  html:not([data-embed=true]) .toolbar #btn-present{width:34px}
+  html[data-present=true]:not([data-embed=true]) .container .header{padding:92px 0 0}
+  html:not([data-embed=true]) .diagram-nav{flex-wrap:wrap;justify-content:center}
+  html:not([data-embed=true]) .diagram-nav button{padding-inline:6px;min-width:28px}
+  html:not([data-embed=true]) .header-row::after{display:none}
+}
+@media(max-height:480px) and (min-width:586px){
+  html[data-present=true]:not([data-embed=true]) .header{min-height:42px;padding:0 0 0}
+  html[data-present=true]:not([data-embed=true]) .header-row,html[data-present=true] .subtitle{display:none}
+  html[data-present=true]:not([data-embed=true]) .toolbar{top:4px}
+}
+html.jrem-frame:not([data-present=true]) .container>.header{margin:0 0 8px;min-height:52px}
+html.jrem-frame:not([data-present=true]) .container .subtitle{margin:0;line-height:1.35}
+html.jrem-frame:not([data-present=true]) .container .header-row{margin:0 0 3px}
+html.jrem-frame:not([data-present=true]) .container h1{line-height:1.25}
+@media(min-width:1120px){
+  html.jrem-frame:not([data-present=true]) .container{height:calc(100dvh - 24px);grid-template-rows:auto minmax(0,1fr)}
+  html.jrem-frame[data-reader-rail=true] .container>:is(.diagram-container,.reader-rail){height:100%;max-height:100%;min-height:0}
+}
+@media(max-height:415px) and (min-width:586px){
+  html.jrem-frame:not([data-present=true]) .container .header{min-height:26px;margin:0}
+  html.jrem-frame .container .subtitle,html.jrem-frame:not([data-present=true]) .container .header-row::after{display:none}
+  html.jrem-frame .container h1{font-size:16px}
+  html.jrem-frame:not([data-present=true]) .toolbar{margin:0}
+  html.jrem-frame:not([data-present=true]) body{padding:5px}
+  html.jrem-frame:not([data-present=true]) .diagram-container[data-wide-diagram=true]{height:max(215px,calc(100dvh - 84px));padding-bottom:48px}
+  html.jrem-frame:not([data-present=true]) .diagram-container[data-wide-diagram=true]>svg{height:100%!important;min-width:0!important;width:100%!important}
+}

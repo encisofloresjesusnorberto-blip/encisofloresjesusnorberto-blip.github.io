@@ -55,13 +55,181 @@ header .back{margin-left:auto}#contact-open{min-width:190px;border:1px solid #db
 #contact-status:empty{display:none}#contact-status[data-error="true"]{color:#ffbfc0}#contact-note{font-size:11.5px!important;margin:0;color:#a8bbce}
 #contact [hidden]{display:none!important}
 @media(max-width:650px){#contact{width:94vw}#gallery{margin-top:25px}.tile{width:71vw}#contact-form{gap:10px}}
+/* Full-page reading, with room for text zoom and shorter screens. */
+:root{--bar:clamp(54px,8dvh,68px);--screen:calc(100dvh - var(--bar));scroll-padding-top:var(--bar);scroll-snap-type:y mandatory;scroll-behavior:smooth}
+header{height:var(--bar)}
+header img{max-height:calc(var(--bar) - 6px)}
+header .back{padding-block:9px}
+main>section{scroll-snap-align:start;scroll-snap-stop:always;min-height:var(--screen);display:flex;flex-direction:column;justify-content:center;padding-block:clamp(16px,3dvh,45px);box-sizing:border-box}
+main .hero{align-items:center;overflow:clip;padding-block:clamp(12px,2.5dvh,32px)}
+.hero h1{font-size:clamp(38px,min(6.3vw,10dvh),96px);margin:clamp(9px,2dvh,22px) 0 0}
+.hero p{font-size:clamp(14px,1.15vw,18px);margin:1.6dvh 0 2.3dvh}
+#contact-open{padding:clamp(10px,1.6dvh,15px) 21px}
+#gallery{margin:clamp(14px,3.3dvh,42px) 0 2dvh;width:100%}
+.tile{width:min(42vw,47dvh,500px)}
+.strip+.strip{margin-top:clamp(8px,1.5dvh,18px)}
+.hero .controls{min-height:40px}
+#catalogo .row h2,#flujos h2{font-size:clamp(30px,min(3.65vw,5.7dvh),58px);margin:9px 0}
+#catalogo>p{margin:3px 0 10px;font-size:clamp(14px,1.1vw,16px)}
+#filters{gap:6px;margin:6px 0}
+#filters button,#tech button{font-size:clamp(12px,.99vw,15px);padding:9px clamp(8px,.88vw,15px)}
+#pager{margin:5px 0 12px;gap:7px}
+#pager button:not(.dot){width:37px;height:37px}
+#pager .dot{position:relative;width:16px;height:34px;background:none}
+#pager .dot:before{position:absolute;display:block;content:"";width:9px;height:9px;border-radius:8px;left:50%;top:50%;transform:translate(-50%,-50%);background:#45607d}
+#pager .dot[aria-pressed=true]{width:30px;background:none}
+#pager .dot[aria-pressed=true]:before{width:26px;background:#a6ddf4}
+#pager select,.choice{font:inherit;font-size:14px;padding:9px 12px;background:#101c2a;color:#e3f5ff;border:1px solid var(--line);border-radius:8px}
+.choice{display:none}
+#cards{gap:clamp(12px,1.8dvh,22px);align-items:stretch}
+#cards .card{padding:clamp(14px,2dvh,23px) clamp(15px,1.55vw,24px) 0}
+#cards h3{margin-top:clamp(8px,1.5dvh,17px);font-size:clamp(20px,1.65vw,26px)}
+#cards p{margin:10px 0 16px;line-height:1.48}
+#cards img{max-height:33dvh;object-fit:contain}
+#catalogo[data-rows="2"] #cards img{max-height:min(15dvh,185px)}
+#catalogo[data-rows="2"] .card p{margin:7px 0 12px}
+#flujos{padding-block:clamp(8px,1.7dvh,26px) 0;min-height:var(--screen);height:var(--screen)}
+#flujos .archline{margin:0;flex:none}
+#flujos .archline h2{margin:0;font-size:clamp(23px,2.35vw,38px)}
+#flujos .archline .back{padding:8px 12px;font-size:13px}
+#flujos .archline small{display:block;font-size:10px;margin-bottom:4px}
+#flujos .archline p{margin:0;max-width:36em}
+#tech{gap:5px;margin:clamp(7px,1.45dvh,16px) 0;display:flex;justify-content:space-between}
+#tech button{flex:1 0 auto;white-space:nowrap;padding:9px .50vw;font-size:clamp(12px,.95vw,15px)}
+#tech button[aria-pressed=true]{box-shadow:inset 0 -2px #95ddef}
+#archframe{flex:1 0 0;min-height:0;height:auto;overflow-anchor:none}
+footer.row{padding:8px 0;font-size:12px;line-height:1.45;border:0;gap:6px}
+footer .viewer-credit{margin:0}
+html.in-stage{overflow:hidden;scroll-snap-type:none}
+html.in-stage #archframe{position:fixed;inset:0;z-index:90;width:100%;height:100dvh;border:0;border-radius:0}
+html.in-stage header{visibility:hidden}
+@media(max-width:1380px){
+  #flujos .archline p{display:none}
+  #tech{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+  #tech button{white-space:normal;padding:6px 3px;font-size:12px}
+  #tech button:first-child{grid-row:span 2}
+}
+@media(min-width:1150px) and (max-width:1380px){
+  #tech{display:flex;gap:4px}
+  #tech button{white-space:nowrap;padding:9px 3px;font-size:clamp(11px,.91vw,12.5px)}
+}
+@media(max-width:1000px){
+  #tech{display:none}
+  #tech-choice{display:block;width:100%;margin:8px 0}
+  #filters{display:none}
+  #filter-choice{display:block;width:100%;margin:8px 0 0}
+  #pager{justify-content:center;margin:12px 0}
+  .tile{width:min(60vw,46dvh)}
+}
+@media(max-width:650px){
+  :root{--bar:54px}
+  main>section.area{padding-block:16px}
+  main .hero h1{font-size:clamp(36px,min(11vw,7dvh),58px)}
+  .hero p{max-width:38em;line-height:1.5}
+  .tile{width:min(77vw,44dvh);margin-right:10px}
+  #catalogo>.row{gap:4px}
+  #catalogo>.row h2{font-size:clamp(24px,6.5vw,34px);margin:8px 0}
+  #catalogo>.row a{padding:7px;font-size:11px}
+  #catalogo>p{font-size:13px;margin-bottom:5px}
+  #cards p{font-size:14px}
+  #archopen{margin:0}
+  #flujos .archline .back{font-size:12px;padding:8px}
+  #flujos .archline{gap:4px}
+  #flujos .archline h2{font-size:clamp(18px,5vw,25px)}
+  #flujos footer{font-size:11px}
+  #flujos footer .viewer-credit{font-size:11px}
+  #flujos footer .credit-name{display:none}
+}
+@media(max-height:630px){
+  :root{--bar:48px}
+  main>section.area{padding-block:12px}
+  .hero h1{font-size:clamp(30px,7dvh,44px)}
+  .hero p{font-size:13px;margin:8px 0}
+  #gallery{margin:11px auto}
+  #catalogo>p,.hero>small,#flujos .archline small{display:none}
+  #catalogo .row h2{font-size:26px}
+  #flujos{padding-top:5px;min-height:480px;height:max(var(--screen),480px)}
+}
+@media(max-height:530px) and (min-width:651px){
+  main .hero{padding-block:10px}
+  .hero p{margin:5px}
+  #contact-open{padding:8px}
+  .strip+.strip{margin-top:6px}
+  .tile{width:min(42vw,32dvh)}
+  #cards .card img{max-height:22dvh}
+}
+@media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}}
+#catalogo{padding-block:clamp(10px,2.1dvh,36px)}
+#catalogo:focus{outline:none}
+#catalogo .card b,.out-link{display:inline-block;width:14px;height:14px;vertical-align:middle;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M4 16 16 4M5 4h11v11' stroke='black' fill='none' stroke-width='1.8'/%3E%3C/svg%3E") center/contain no-repeat;font-size:0}
+.out-link{width:11px;height:11px}
+#play{display:grid;place-items:center;font-size:0}
+#play::before{content:'';display:block;height:11px;width:5px;border-inline:2px solid currentColor}
+#play[aria-label^="Reanudar"]::before{width:0;height:0;border:6px solid transparent;border-right:0;border-left:10px solid currentColor}
+@media(max-height:760px){
+ #catalogo #cards .card{padding-top:12px}
+ #catalogo #cards h3{margin-top:6px}
+ #catalogo #cards p{margin:7px 0 10px}
+ #catalogo #cards img{max-height:26dvh}
+ #catalogo #pager{margin:4px 0 10px}
+ #catalogo>.row h2{margin:6px 0}
+ #catalogo>p{font-size:13px;margin:0 0 6px}
+}
+@media(max-height:660px){
+ #catalogo #cards img{max-height:22dvh}
+ #catalogo>.row h2{font-size:23px}
+ #catalogo #cards h3{font-size:18px}
+ #catalogo #cards p{font-size:13px}
+ #catalogo #filter-choice{margin:6px 0 3px}
+ #gallery .tile{width:min(74vw,40dvh)}
+ main .hero{padding-block:6px}
+}
+@media(max-height:540px) and (min-width:551px){
+ #gallery .tile{width:min(37vw,max(112px,calc(100dvh - 273px)))}
+ #catalogo .filters,#catalogo>small{display:none}
+ #catalogo #filter-choice{display:block;align-self:start;width:40%;margin:4px 0}
+ #catalogo #pager:not(:empty){margin:-42px 0 5px;min-height:38px;justify-content:flex-end}
+ #catalogo #cards{display:block}
+ #catalogo #cards .card{display:grid;grid-template-columns:1fr 38%;gap:4px 14px;padding:12px}
+ #catalogo #cards img{grid-area:1/2/4/3;max-height:36dvh;align-self:center;margin:0;border-radius:6px}
+ #catalogo #cards p{margin:2px 0}
+ #catalogo #cards h3{margin:0}
+ #flujos{height:var(--screen);min-height:295px}
+ #flujos footer{padding:4px 0}
+ #flujos .archline h2{font-size:18px}
+ #flujos .archline a{font-size:11px;padding:7px}
+ #flujos .archline{margin-bottom:2px}
+ #flujos #tech{display:none}
+ #flujos #tech-choice{display:block;margin:3px 0;padding:6px}
+}
+@media(prefers-reduced-motion:no-preference){
+ @supports(animation-timeline:view()){
+  main>section:not(#flujos){animation:arrive linear both;animation-timeline:view();animation-range:entry 0% entry 82%}
+  @keyframes arrive{from{opacity:.28}to{opacity:1}}
+ }
+}
+@media(max-height:735px) and (max-width:650px){
+  #gallery .tile{width:min(72vw,37dvh)}
+  main .hero{padding-block:8px}
+  main .hero h1{margin:8px 0 0;font-size:clamp(32px,5.7dvh,41px)}
+  .hero p{margin:8px 0 12px}
+  #gallery{margin-block:13px}
+}
+html:has(dialog[open]){overflow:hidden}
+dialog{overscroll-behavior:contain}
 </style><body><canvas id="fx" aria-hidden="true"></canvas>
-<header><a href="./"><img src="d5a74ca803e9.webp" alt="JREM"></a><a class="back" href="./">Portal ↗</a></header>
+<header><a href="./"><img src="d5a74ca803e9.webp" alt="JREM"></a><a class="back" href="./">Portal <span class="out-link" aria-hidden="true"></span></a></header>
 <main><section id="inicio" class="hero"><small>JREM &nbsp; / &nbsp; Datos y tecnología</small><h1>Dashboards <span>y analítica</span></h1><p>Explora datos, infraestructura, rendimiento, seguridad y analítica a través de paneles interactivos.</p><button id="contact-open" class="cta" type="button">Contáctanos</button><div id="gallery" aria-label="Galería de diseños"></div><div class="controls"><button id="prev" aria-label="Anterior">←</button><output id="count"></output><button id="next" aria-label="Siguiente">→</button><button id="play" aria-label="Pausar carrusel">Ⅱ</button></div></section>
-<section id="catalogo" class="area"><small>02 / Catálogo</small><div class="row"><h2>Paneles interactivos</h2><a href="dba.html" class="back">Abrir JREM DBA ↗</a></div><p>Ejemplos HTML con datos de demostración o métricas agregadas. Selecciona un panel para abrirlo.</p><div class="filters" id="filters"></div><div id="pager" class="controls"></div><div class="grid" id="cards"></div></section>
-<section id="flujos" class="area"><small>03 / Arquitectura</small><h2>Del origen al dashboard</h2><p>Arquitecturas de referencia de JREM. Selecciona un modelo, explora sus nodos y analiza la ruta de los datos.</p><div id="tech"></div><div class="row archline"><p>Usa el índice para localizar un componente, o el zoom y el modo de presentación para explorar el diagrama.</p><a id="archopen" class="back" target="_blank" rel="noopener">Abrir visor independiente ↗</a></div><iframe id="archframe" title="Visor interactivo de arquitectura JREM" loading="lazy" allowfullscreen></iframe><p class="viewer-credit">Visor basado en Archify · <a href="archify-license.txt" target="_blank" rel="noopener">Licencia y atribuciones</a></p></section></main>
-<footer class="row">JREM · Arquitectura y observabilidad<a href="#inicio">Volver arriba ↑</a></footer>
-<dialog id="photo"><div class="row"><small id="caption"></small><button onclick="photo.close()">Cerrar ×</button></div><a id="direct" class="cta">Abrir ejemplo ↗</a><img id="full" alt="Captura del dashboard"></dialog>
+<section id="catalogo" class="area" tabindex="-1"><small>02 / Catálogo</small><div class="row"><h2>Paneles interactivos</h2><a href="dba.html" class="back">Abrir JREM DBA <span class="out-link" aria-hidden="true"></span></a></div><p>Ejemplos HTML con datos de demostración o métricas agregadas. Selecciona un panel para abrirlo.</p><div class="filters" id="filters"></div><div id="pager" class="controls"></div><div class="grid" id="cards"></div></section>
+<section id="flujos" class="area">
+<div class="row archline"><div><small>03 / Arquitectura</small><h2>Del origen al dashboard</h2></div>
+<p>Selecciona un modelo y explora el recorrido de los datos en bloques o con iconos.</p>
+<a id="archopen" class="back" target="_blank" rel="noopener" aria-label="Abrir visor independiente">Abrir visor <span class="out-link" aria-hidden="true"></span></a></div>
+<div id="tech" role="group" aria-label="Modelos de arquitectura"></div>
+<iframe id="archframe" title="Visor interactivo de arquitectura JREM" loading="lazy" allowfullscreen></iframe>
+<footer class="row"><p class="viewer-credit"><span class="credit-name">JREM · Arquitectura y observabilidad · </span>Archify · <a href="archify-license.txt" target="_blank" rel="noopener">Licencia y atribuciones</a></p><a href="#inicio">Volver arriba ↑</a></footer>
+</section></main>
+<dialog id="photo"><div class="row"><small id="caption"></small><button onclick="photo.close()">Cerrar ×</button></div><a id="direct" class="cta">Abrir ejemplo <span class="out-link" aria-hidden="true"></span></a><img id="full" alt="Captura del dashboard"></dialog>
 
 <dialog id="contact" aria-labelledby="contact-title">
 <div class="contact-top"><div><small>JREM / Contacto</small><h2 id="contact-title">Contáctanos</h2></div><button id="contact-close" type="button" aria-label="Cerrar formulario">×</button></div>
@@ -112,22 +280,139 @@ function tilt(b){
  b.onpointerleave=()=>b.removeAttribute('style')
 }
 let collection=items,page=0
+function pageCapacity(){
+  const cols=innerWidth<=650||innerHeight<=540?1:innerWidth<=1000?2:3;
+  const rows=innerHeight>=980&&innerWidth>=850?2:1;
+  document.getElementById('catalogo').dataset.rows=rows;
+  return cols*rows;
+}
+let capacity=pageCapacity();
 function draw(n){
- const total=Math.ceil(collection.length/6);page=(n+total)%total
- cards.innerHTML=collection.slice(page*6,page*6+6).map(v=>`<a class="card" href="${url(v)}"><div class="row"><small>${v[1]}</small><b>↗</b></div><h3>${v[2]}</h3><p>${v[3]}</p><img loading="lazy" src="${pic(v)}" alt=""></a>`).join('')
+ const total=Math.ceil(collection.length/capacity);page=(n+total)%total
+ cards.innerHTML=collection.slice(page*capacity,(page+1)*capacity).map(v=>`<a class="card" href="${url(v)}"><div class="row"><small>${v[1]}</small><b>↗</b></div><h3>${v[2]}</h3><p>${v[3]}</p><img loading="lazy" src="${pic(v)}" alt=""></a>`).join('')
  Array.from(cards.children).forEach(tilt)
  if(!motion.matches)cards.animate([{opacity:.25,transform:'translateX(32px)'},{opacity:1,transform:'none'}],380)
  pager.replaceChildren()
- if(total>1)for(let i=-1;i<=total;i++){let b=document.createElement('button'),dot=i>=0&&i<total;b.textContent=dot?'':i<0?'←':'→';b.ariaLabel=dot?'Página '+(i+1):i<0?'Página anterior':'Página siguiente';if(dot){b.className='dot';b.setAttribute('aria-pressed',i===page)}b.onclick=()=>{draw(dot?i:page+(i<0?-1:1));pager.children[i+1]?.focus({preventScroll:true})};pager.append(b)}
+ if(total<=1)return
+ function move(next,index){draw(next);pager.children[index]?.focus({preventScroll:true})}
+ function arrow(dir){
+   const b=document.createElement('button')
+   b.textContent=dir<0?'←':'→';b.ariaLabel=dir<0?'Página anterior':'Página siguiente';
+   b.onclick=()=>move(page+dir,dir<0?0:pager.children.length-1);pager.append(b)
+ }
+ arrow(-1);
+ if(total>10||innerWidth<651||innerHeight<=540){
+   const s=document.createElement('select');s.ariaLabel='Página del catálogo'
+   for(let i=0;i<total;i++)s.add(new Option('Página '+(i+1)+' de '+total,i,false,i===page))
+   s.onchange=()=>move(+s.value,1);pager.append(s)
+ }else{
+   for(let i=0;i<total;i++){
+     const b=document.createElement('button');b.className='dot';b.ariaLabel='Página '+(i+1);b.setAttribute('aria-pressed',i===page)
+     b.onclick=()=>move(i,i+1);pager.append(b)
+   }
+ }
+ arrow(1);
 }
+let pendingSize;
+addEventListener('resize',()=>{
+ cancelAnimationFrame(pendingSize);
+ pendingSize=requestAnimationFrame(()=>{
+   const n=pageCapacity();if(n===capacity)return;
+   const index=page*capacity;capacity=n;draw(Math.floor(index/n))
+ })
+})
 buttons(filters,['Todos','Nuevos dashboards','Ejemplos HTML','Oracle RAC','Continuidad','Operación','Rendimiento','Capacidad'],i=>{collection=i===0?items:i===1?newDashboards:i===2?[...newDashboards,...demos]:items.filter(v=>v[1]===filters.children[i].textContent);draw(0)})
 const titles32=["Arquitectura JREM", "Redes", "Sistema operativo", "Seguridad", "Conexiones", "Almacenamiento", "Automatización", "Prometheus y Grafana", "API y permisos", "Kafka", "Power BI"];
 const af=document.getElementById('archframe'),ao=document.getElementById('archopen');
 let ready32=false,model32=0;
-function load32(){if(!ready32)return;const path='arquitectura-'+String(model32+1).padStart(2,'0')+'.html';af.style.height='650px';af.src=ao.href=path;af.title='Arquitectura JREM · '+titles32[model32]}
+function load32(){if(!ready32)return;const path='arquitectura-'+String(model32+1).padStart(2,'0')+'.html';if(af.dataset.current===path)return;ao.href=path;af.contentWindow.location.replace(path);af.dataset.current=path;af.title='Arquitectura JREM · '+titles32[model32]}
 buttons(tech,titles32,i=>{model32=i;ao.href='arquitectura-'+String(i+1).padStart(2,'0')+'.html';load32()});
 new IntersectionObserver((entries,obs)=>{if(entries[0].isIntersecting){ready32=true;load32();obs.disconnect()}},{rootMargin:'400px'}).observe(document.getElementById('flujos'));
-addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==af.contentWindow||!e.data?.jremDiagram)return;if(e.data.present){af.style.height=Math.max(450,innerHeight)+'px';return}const h=Number(e.data.h);if(Number.isFinite(h)&&h>100&&h<16000&&Math.abs(af.clientHeight-h)>2)af.style.height=h+'px'});
+function choiceFor(box,id,label){
+ const select=document.createElement('select');select.id=id;select.className='choice';select.ariaLabel=label;
+ Array.from(box.children).forEach((button,i)=>{
+   select.add(new Option(button.textContent,i));
+   button.addEventListener('click',()=>{select.value=i})
+ });
+ select.onchange=()=>box.children[select.selectedIndex].click();
+ box.after(select)
+}
+choiceFor(filters,'filter-choice','Categoría de dashboards')
+choiceFor(tech,'tech-choice','Modelo de arquitectura')
+const root=document.documentElement;
+const sections=Array.from(document.querySelectorAll('main>section'));
+const bar=document.querySelector('header');
+const stageOpen=()=>root.classList.contains('in-stage');
+function goToSection(i){
+ if(i<0||i>=sections.length||stageOpen())return;
+ sections[i].scrollIntoView({block:'start',behavior:motion.matches?'instant':'smooth'});
+}
+addEventListener('message',e=>{
+ if(e.origin!==location.origin||e.source!==af.contentWindow||!e.data?.jremDiagram||
+    e.data.model!==String(model32+1).padStart(2,'0'))return;
+ if(e.data.back){
+   if(e.data.back==='wheel'){
+     const now=performance.now()
+     if(now>=wheelUntil&&step(-1))wheelUntil=now+(motion.matches?140:520)
+     else if(now<wheelUntil)wheelUntil=Math.max(wheelUntil,now+110)
+     return
+   }
+   if(!stageOpen()){if(e.data.back==='touch'){requestAnimationFrame(()=>goToSection(1));return}document.getElementById('catalogo').focus({preventScroll:true});goToSection(e.data.back==='Home'?0:1)}
+   return
+ }
+ if(typeof e.data.present==='boolean'&&stageOpen()!==e.data.present){
+   root.classList.toggle('in-stage',e.data.present)
+   if(e.data.present)af.focus({preventScroll:true})
+ }
+})
+function blocked(){return stageOpen()||!!document.querySelector('dialog[open]')}
+function step(dir){
+ const top=bar.offsetHeight,offsets=sections.map(s=>s.getBoundingClientRect());
+ const current=offsets.findIndex(rect=>rect.bottom>top+2);
+ if(current<0)return false;
+ const rect=offsets[current];
+ // When text zoom or a short landscape screen creates overflow, read to the edge first.
+ if((dir>0&&rect.bottom>innerHeight+2)||(dir<0&&rect.top<top-2))return false;
+ if(!sections[current+dir])return false;
+ goToSection(current+dir);return true
+}
+addEventListener('keydown',e=>{
+ if(blocked()||e.defaultPrevented||e.altKey||e.ctrlKey||e.shiftKey||e.metaKey||
+   e.target.closest('input,textarea,select,[contenteditable],iframe'))return
+ const direction={ArrowDown:1,PageDown:1,ArrowUp:-1,PageUp:-1}[e.key]
+ if(direction&&step(direction))e.preventDefault()
+ else if(e.key==='Home'||e.key==='End'){e.preventDefault();goToSection(e.key==='Home'?0:sections.length-1)}
+})
+let wheelUntil=0,travel=0,lastWheel=0;
+addEventListener('wheel',e=>{
+ if(blocked()||e.defaultPrevented||e.ctrlKey||e.metaKey||e.shiftKey||Math.abs(e.deltaX)>=Math.abs(e.deltaY)||
+    e.target.closest('input,textarea,select,iframe,dialog'))return;
+ const now=performance.now();
+ if(now<wheelUntil){e.preventDefault();wheelUntil=Math.max(wheelUntil,now+110);return}
+ if(now-lastWheel>150||travel*e.deltaY<0)travel=0;
+ lastWheel=now;
+ travel+=e.deltaY*(e.deltaMode?18:1);
+ if(Math.abs(travel)<12){e.preventDefault();return}
+ if(step(Math.sign(travel))){e.preventDefault();wheelUntil=now+(motion.matches?140:520)}
+ travel=0
+},{passive:false})
+// Native vertical dragging remains available. Finish a short, deliberate swipe
+// at the adjacent section even when the finger travels less than half a screen.
+let swipe;
+addEventListener('touchstart',e=>{
+ swipe=null;
+ if(blocked()||e.touches.length!==1||e.target.closest('input,textarea,dialog,iframe')||visualViewport?.scale>1)return;
+ const i=sections.findIndex(s=>Math.abs(s.getBoundingClientRect().top-bar.offsetHeight)<3)
+ if(i<0||sections[i].getBoundingClientRect().bottom>innerHeight+3)return
+ swipe={i,x:e.touches[0].clientX,y:e.touches[0].clientY}
+},{passive:true});
+addEventListener('touchcancel',()=>{swipe=null},{passive:true});
+addEventListener('touchend',e=>{
+ if(!swipe||e.touches.length||blocked())return;
+ const {i,x,y}=swipe;swipe=null;
+ const dx=x-e.changedTouches[0].clientX,dy=y-e.changedTouches[0].clientY;
+ if(Math.abs(dy)>Math.max(58,Math.abs(dx)*1.35))requestAnimationFrame(()=>goToSection(i+Math.sign(dy)))
+},{passive:true});
 const jremPerf={level:innerWidth<720?'lite':'balanced',settings:{particles:innerWidth<720?25:50}}
 function jremLoop(c,fn){let t=0;function frame31(now){if(now-t>=40){fn(Math.min(3,(now-t)/16.67));t=now}if(!motion.matches)requestAnimationFrame(frame31)}requestAnimationFrame(frame31);addEventListener('resize',()=>fn(0));motion.addEventListener('change',()=>{if(!motion.matches)requestAnimationFrame(frame31)})}
 

@@ -211,7 +211,7 @@ html.jrem-frame[data-reader-rail="true"] .cards .card{padding-bottom:10px}
 html.jrem-frame[data-reader-rail="true"] .cards .card+.card{padding-top:10px}
 html.jrem-frame[data-reader-rail="true"] .node-outline-list{max-height:245px;overflow-y:auto;scrollbar-width:thin}
 }
-</style><link rel="stylesheet" href="arquitectura-jrem.css"></head>
+</style><link rel="stylesheet" href="arquitectura-jrem.css?v=40"></head>
 <body>
   <!-- Toolbar: theme, live visual style, trace motion, presentation stage, and export.
        Motion appears only for trace-enabled artifacts and has no shortcut;
@@ -339,7 +339,7 @@ html.jrem-frame[data-reader-rail="true"] .node-outline-list{max-height:245px;ove
     <!-- Main Diagram -->
     <div id="jrem-fit"><span>Desliza el diagrama o amplía con +</span><button type="button" id="jrem-fit-button" aria-pressed="false">Vista completa</button></div><div class="diagram-container" data-detail-level="read"
          data-preset-badge-editorial-plate="ARCHIFY / LÁMINA 04">
-      <svg viewBox="0 0 1120 545" role="img" lang="es" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="signal-flow" data-quality-profile="standard" data-node-ui="" data-diagram-type="architecture" data-reader-fit="authored-height">
+      <svg viewBox="14 48 1090 415" role="img" lang="es" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="signal-flow" data-quality-profile="standard" data-node-ui="" data-diagram-type="architecture" data-reader-fit="authored-height">
         <title id="archify-diagram-title">API y permisos</title>
         <desc id="archify-diagram-description">Ruta completa desde identidad hasta respuesta de lectura</desc>
         <!-- Definitions -->
@@ -383,7 +383,7 @@ html.jrem-frame[data-reader-rail="true"] .node-outline-list{max-height:245px;ove
         </style>
 
         <!-- Background Grid -->
-        <rect width="100%" height="100%" fill="url(#grid)" />
+        <rect x="14" y="48" width="100%" height="100%" fill="url(#grid)" />
 
         <!-- Boundaries (behind everything) -->
         <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="0" data-composition-frame-label="Entrada" x="29" y="60" width="180" height="364" rx="12" class="c-region" stroke-width="1"/>
@@ -469,8 +469,8 @@ html.jrem-frame[data-reader-rail="true"] .node-outline-list{max-height:245px;ove
             <circle cx="4.1" cy="4.8" r=".7" class="sigil-fill"/>
             <circle cx="6.3" cy="4.8" r=".7" class="sigil-fill"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="119" y="116" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Navegador</text>
-        <text data-detail="context" x="119" y="132" class="t-muted" font-size="10.5" text-anchor="middle">Solicitud HTTPS</text>
+          <text data-node-label="" data-detail-anchor="" x="119" y="116" class="t-primary" font-size="16.5" font-weight="600" text-anchor="middle">Navegador</text>
+        <text data-detail="context" x="119" y="132" class="t-muted" font-weight="500" font-size="13.5" text-anchor="middle">Solicitud HTTPS</text>
         </g>
 
         <g id="node-b" data-node-id="b" data-node-label="IdP / OIDC" tabindex="0" role="button" aria-label="Enfocar IdP / OIDC, Token firmado, Entrada" aria-pressed="false" data-node-kind="security" data-node-sublabel="Token firmado" data-node-context="Entrada">
@@ -481,8 +481,8 @@ html.jrem-frame[data-reader-rail="true"] .node-outline-list{max-height:245px;ove
             <path d="M8 2.2 13 4v3.5c0 3.1-1.8 5.4-5 6.5-3.2-1.1-5-3.4-5-6.5V4Z"/>
             <path d="m5.8 8 1.5 1.5 3-3"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="119" y="242" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">IdP / OIDC</text>
-        <text data-detail="context" x="119" y="258" class="t-muted" font-size="10.5" text-anchor="middle">Token firmado</text>
+          <text data-node-label="" data-detail-anchor="" x="119" y="242" class="t-primary" font-size="16.5" font-weight="600" text-anchor="middle">IdP / OIDC</text>
+        <text data-detail="context" x="119" y="258" class="t-muted" font-weight="500" font-size="13.5" text-anchor="middle">Token firmado</text>
         </g>
 
         <g id="node-c" data-node-id="c" data-node-label="Integración" tabindex="0" role="button" aria-label="Enfocar Integración, Identidad de servicio, Entrada" aria-pressed="false" data-node-kind="external" data-node-sublabel="Identidad de servicio" data-node-context="Entrada">
@@ -493,8 +493,8 @@ html.jrem-frame[data-reader-rail="true"] .node-outline-list{max-height:245px;ove
             <rect x="2.5" y="5" width="8.5" height="8" rx="1.5"/>
             <path d="M8 2.5h5.5V8M13.5 2.5 7.5 8.5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="119" y="368" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Integración</text>
-        <text data-detail="context" x="119" y="384" class="t-muted" font-size="10.5" text-anchor="middle">Identidad de servicio</text>
+          <text data-node-label="" data-detail-anchor="" x="119" y="368" class="t-primary" font-size="16.5" font-weight="600" text-anchor="middle">Integración</text>
+        <text data-detail="context" x="119" y="384" class="t-muted" font-weight="500" font-size="11.2" text-anchor="middle">Identidad de servicio</text>
         </g>
 
         <g id="node-d" data-node-id="d" data-node-label="WAF" tabindex="0" role="button" aria-label="Enfocar WAF, Filtrado HTTP, Borde" aria-pressed="false" data-node-kind="security" data-node-sublabel="Filtrado HTTP" data-node-context="Borde">
@@ -505,8 +505,8 @@ html.jrem-frame[data-reader-rail="true"] .node-outline-list{max-height:245px;ove
             <path d="M8 2.2 13 4v3.5c0 3.1-1.8 5.4-5 6.5-3.2-1.1-5-3.4-5-6.5V4Z"/>
             <path d="m5.8 8 1.5 1.5 3-3"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="339" y="116" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">WAF</text>
-        <text data-detail="context" x="339" y="132" class="t-muted" font-size="10.5" text-anchor="middle">Filtrado HTTP</text>
+          <text data-node-label="" data-detail-anchor="" x="339" y="116" class="t-primary" font-size="16.5" font-weight="600" text-anchor="middle">WAF</text>
+        <text data-detail="context" x="339" y="132" class="t-muted" font-weight="500" font-size="13.5" text-anchor="middle">Filtrado HTTP</text>
         </g>
 
         <g id="node-e" data-node-id="e" data-node-label="API Gateway" tabindex="0" role="button" aria-label="Enfocar API Gateway, JWT y rate limit, Borde" aria-pressed="false" data-node-kind="security" data-node-sublabel="JWT y rate limit" data-node-context="Borde">
@@ -517,8 +517,8 @@ html.jrem-frame[data-reader-rail="true"] .node-outline-list{max-height:245px;ove
             <path d="M8 2.2 13 4v3.5c0 3.1-1.8 5.4-5 6.5-3.2-1.1-5-3.4-5-6.5V4Z"/>
             <path d="m5.8 8 1.5 1.5 3-3"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="339" y="242" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">API Gateway</text>
-        <text data-detail="context" x="339" y="258" class="t-muted" font-size="10.5" text-anchor="middle">JWT y rate limit</text>
+          <text data-node-label="" data-detail-anchor="" x="339" y="242" class="t-primary" font-size="16.5" font-weight="600" text-anchor="middle">API Gateway</text>
+        <text data-detail="context" x="339" y="258" class="t-muted" font-weight="500" font-size="13.5" text-anchor="middle">JWT y rate limit</text>
         </g>
 
         <g id="node-f" data-node-id="f" data-node-label="TLS mutuo" tabindex="0" role="button" aria-label="Enfocar TLS mutuo, Servicio a servicio, Borde" aria-pressed="false" data-node-kind="security" data-node-sublabel="Servicio a servicio" data-node-context="Borde">
@@ -529,8 +529,8 @@ html.jrem-frame[data-reader-rail="true"] .node-outline-list{max-height:245px;ove
             <path d="M8 2.2 13 4v3.5c0 3.1-1.8 5.4-5 6.5-3.2-1.1-5-3.4-5-6.5V4Z"/>
             <path d="m5.8 8 1.5 1.5 3-3"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="339" y="368" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">TLS mutuo</text>
-        <text data-detail="context" x="339" y="384" class="t-muted" font-size="10.5" text-anchor="middle">Servicio a servicio</text>
+          <text data-node-label="" data-detail-anchor="" x="339" y="368" class="t-primary" font-size="16.5" font-weight="600" text-anchor="middle">TLS mutuo</text>
+        <text data-detail="context" x="339" y="384" class="t-muted" font-weight="500" font-size="12.4" text-anchor="middle">Servicio a servicio</text>
         </g>
 
         <g id="node-g" data-node-id="g" data-node-label="FastAPI" tabindex="0" role="button" aria-label="Enfocar FastAPI, API REST, Servicios" aria-pressed="false" data-node-kind="backend" data-node-sublabel="API REST" data-node-context="Servicios">
@@ -540,8 +540,8 @@ html.jrem-frame[data-reader-rail="true"] .node-outline-list{max-height:245px;ove
           <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(488 90) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="559" y="116" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">FastAPI</text>
-        <text data-detail="context" x="559" y="132" class="t-muted" font-size="10.5" text-anchor="middle">API REST</text>
+          <text data-node-label="" data-detail-anchor="" x="559" y="116" class="t-primary" font-size="16.5" font-weight="600" text-anchor="middle">FastAPI</text>
+        <text data-detail="context" x="559" y="132" class="t-muted" font-weight="500" font-size="13.5" text-anchor="middle">API REST</text>
         </g>
 
         <g id="node-h" data-node-id="h" data-node-label="Autorización" tabindex="0" role="button" aria-label="Enfocar Autorización, Rol y tenant, Servicios" aria-pressed="false" data-node-kind="security" data-node-sublabel="Rol y tenant" data-node-context="Servicios">
@@ -552,8 +552,8 @@ html.jrem-frame[data-reader-rail="true"] .node-outline-list{max-height:245px;ove
             <path d="M8 2.2 13 4v3.5c0 3.1-1.8 5.4-5 6.5-3.2-1.1-5-3.4-5-6.5V4Z"/>
             <path d="m5.8 8 1.5 1.5 3-3"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="559" y="242" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Autorización</text>
-        <text data-detail="context" x="559" y="258" class="t-muted" font-size="10.5" text-anchor="middle">Rol y tenant</text>
+          <text data-node-label="" data-detail-anchor="" x="559" y="242" class="t-primary" font-size="16.5" font-weight="600" text-anchor="middle">Autorización</text>
+        <text data-detail="context" x="559" y="258" class="t-muted" font-weight="500" font-size="13.5" text-anchor="middle">Rol y tenant</text>
         </g>
 
         <g id="node-i" data-node-id="i" data-node-label="Validación" tabindex="0" role="button" aria-label="Enfocar Validación, Esquemas y límites, Servicios" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Esquemas y límites" data-node-context="Servicios">
@@ -563,8 +563,8 @@ html.jrem-frame[data-reader-rail="true"] .node-outline-list{max-height:245px;ove
           <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(488 342) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="559" y="368" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Validación</text>
-        <text data-detail="context" x="559" y="384" class="t-muted" font-size="9" text-anchor="middle">Esquemas y límites</text>
+          <text data-node-label="" data-detail-anchor="" x="559" y="368" class="t-primary" font-size="16.5" font-weight="600" text-anchor="middle">Validación</text>
+        <text data-detail="context" x="559" y="384" class="t-muted" font-weight="500" font-size="13.0" text-anchor="middle">Esquemas y límites</text>
         </g>
 
         <g id="node-j" data-node-id="j" data-node-label="Redis" tabindex="0" role="button" aria-label="Enfocar Redis, Caché aislada, Datos, Redis" aria-pressed="false" data-node-kind="database" data-node-sublabel="Caché aislada" data-node-context="Datos" data-node-brand="Redis" data-node-brand-id="redis" data-node-brand-status="preset" data-node-brand-source="https://redis.io/brand-guidelines">
@@ -580,8 +580,8 @@ html.jrem-frame[data-reader-rail="true"] .node-outline-list{max-height:245px;ove
             <path d="M22.71 13.145c-1.66 2.092-3.452 4.483-7.038 4.483-3.203 0-4.397-2.825-4.48-5.12.701 1.484 2.073 2.685 4.214 2.63 4.117-.133 6.94-3.852 6.94-7.239 0-4.05-3.022-6.972-8.268-6.972-3.752 0-8.4 1.428-11.455 3.685C2.59 6.937 3.885 9.958 4.35 9.626c2.648-1.904 4.748-3.13 6.784-3.744C8.12 9.244.886 17.05 0 18.425c.1 1.261 1.66 4.648 2.424 4.648.232 0 .431-.133.664-.365a100.49 100.49 0 0 0 5.54-6.765c.222 3.104 1.748 6.898 6.014 6.898 3.819 0 7.604-2.756 9.33-8.965.2-.764-.73-1.361-1.261-.73zm-4.349-5.013c0 1.959-1.926 2.922-3.685 2.922-.941 0-1.664-.247-2.235-.568 1.051-1.592 2.092-3.225 3.21-4.973 1.972.334 2.71 1.43 2.71 2.619z" transform="translate(3 3) scale(0.4166666666666667)" fill="#FF4438"/>
             <rect width="16" height="16" rx="4" class="brand-mark-frame"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="779" y="116" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Redis</text>
-        <text data-detail="context" x="779" y="132" class="t-muted" font-size="9" text-anchor="middle">Caché aislada</text>
+          <text data-node-label="" data-detail-anchor="" x="779" y="116" class="t-primary" font-size="16.5" font-weight="600" text-anchor="middle">Redis</text>
+        <text data-detail="context" x="779" y="132" class="t-muted" font-weight="500" font-size="13.5" text-anchor="middle">Caché aislada</text>
         </g>
 
         <g id="node-k" data-node-id="k" data-node-label="SQL seguro" tabindex="0" role="button" aria-label="Enfocar SQL seguro, Parámetros y vistas, Datos" aria-pressed="false" data-node-kind="database" data-node-sublabel="Parámetros y vistas" data-node-context="Datos">
@@ -592,8 +592,8 @@ html.jrem-frame[data-reader-rail="true"] .node-outline-list{max-height:245px;ove
             <ellipse cx="8" cy="4" rx="5" ry="2"/>
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="779" y="242" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">SQL seguro</text>
-        <text data-detail="context" x="779" y="258" class="t-muted" font-size="9" text-anchor="middle">Parámetros y vistas</text>
+          <text data-node-label="" data-detail-anchor="" x="779" y="242" class="t-primary" font-size="16.5" font-weight="600" text-anchor="middle">SQL seguro</text>
+        <text data-detail="context" x="779" y="258" class="t-muted" font-weight="500" font-size="12.4" text-anchor="middle">Parámetros y vistas</text>
         </g>
 
         <g id="node-l" data-node-id="l" data-node-label="Auditoría" tabindex="0" role="button" aria-label="Enfocar Auditoría, Actor y recurso, Datos" aria-pressed="false" data-node-kind="database" data-node-sublabel="Actor y recurso" data-node-context="Datos">
@@ -604,8 +604,8 @@ html.jrem-frame[data-reader-rail="true"] .node-outline-list{max-height:245px;ove
             <ellipse cx="8" cy="4" rx="5" ry="2"/>
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="779" y="368" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Auditoría</text>
-        <text data-detail="context" x="779" y="384" class="t-muted" font-size="10.5" text-anchor="middle">Actor y recurso</text>
+          <text data-node-label="" data-detail-anchor="" x="779" y="368" class="t-primary" font-size="16.5" font-weight="600" text-anchor="middle">Auditoría</text>
+        <text data-detail="context" x="779" y="384" class="t-muted" font-weight="500" font-size="13.5" text-anchor="middle">Actor y recurso</text>
         </g>
 
         <g id="node-m" data-node-id="m" data-node-label="JSON REST" tabindex="0" role="button" aria-label="Enfocar JSON REST, Estado y paginación, Retorno" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="Estado y paginación" data-node-context="Retorno">
@@ -618,8 +618,8 @@ html.jrem-frame[data-reader-rail="true"] .node-outline-list{max-height:245px;ove
             <circle cx="4.1" cy="4.8" r=".7" class="sigil-fill"/>
             <circle cx="6.3" cy="4.8" r=".7" class="sigil-fill"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="999" y="116" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">JSON REST</text>
-        <text data-detail="context" x="999" y="132" class="t-muted" font-size="9" text-anchor="middle">Estado y paginación</text>
+          <text data-node-label="" data-detail-anchor="" x="999" y="116" class="t-primary" font-size="16.5" font-weight="600" text-anchor="middle">JSON REST</text>
+        <text data-detail="context" x="999" y="132" class="t-muted" font-weight="500" font-size="12.4" text-anchor="middle">Estado y paginación</text>
         </g>
 
         <g id="node-n" data-node-id="n" data-node-label="Dashboard" tabindex="0" role="button" aria-label="Enfocar Dashboard, Métricas y corte, Retorno" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="Métricas y corte" data-node-context="Retorno">
@@ -632,8 +632,8 @@ html.jrem-frame[data-reader-rail="true"] .node-outline-list{max-height:245px;ove
             <circle cx="4.1" cy="4.8" r=".7" class="sigil-fill"/>
             <circle cx="6.3" cy="4.8" r=".7" class="sigil-fill"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="999" y="242" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Dashboard</text>
-        <text data-detail="context" x="999" y="258" class="t-muted" font-size="9" text-anchor="middle">Métricas y corte</text>
+          <text data-node-label="" data-detail-anchor="" x="999" y="242" class="t-primary" font-size="16.5" font-weight="600" text-anchor="middle">Dashboard</text>
+        <text data-detail="context" x="999" y="258" class="t-muted" font-weight="500" font-size="13.5" text-anchor="middle">Métricas y corte</text>
         </g>
 
         <g id="node-o" data-node-id="o" data-node-label="Monitoreo" tabindex="0" role="button" aria-label="Enfocar Monitoreo, Trazas y rechazo, Retorno" aria-pressed="false" data-node-kind="external" data-node-sublabel="Trazas y rechazo" data-node-context="Retorno">
@@ -644,18 +644,18 @@ html.jrem-frame[data-reader-rail="true"] .node-outline-list{max-height:245px;ove
             <rect x="2.5" y="5" width="8.5" height="8" rx="1.5"/>
             <path d="M8 2.5h5.5V8M13.5 2.5 7.5 8.5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="999" y="368" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Monitoreo</text>
-        <text data-detail="context" x="999" y="384" class="t-muted" font-size="10.5" text-anchor="middle">Trazas y rechazo</text>
+          <text data-node-label="" data-detail-anchor="" x="999" y="368" class="t-primary" font-size="16.5" font-weight="600" text-anchor="middle">Monitoreo</text>
+        <text data-detail="context" x="999" y="384" class="t-muted" font-weight="500" font-size="13.5" text-anchor="middle">Trazas y rechazo</text>
         </g>
 
         <!-- Connection labels -->
         <g data-detail="context" data-edge-from="a" data-edge-to="d" data-edge-label="HTTPS" data-edge-key="0">
-          <rect x="212" y="98" width="34" height="14" rx="3" class="c-mask"/>
-          <text x="229" y="108" class="t-edge-security" font-size="10" font-weight="500" text-anchor="middle">HTTPS</text>
+          <rect x="206.5" y="98" width="45.0" height="14" rx="3" class="c-mask"/>
+          <text x="229" y="108" class="t-edge-security" font-size="12" font-weight="500" text-anchor="middle">HTTPS</text>
         </g>
         <g data-detail="context" data-edge-from="b" data-edge-to="e" data-edge-label="JWT" data-edge-key="1">
-          <rect x="214" y="224" width="30" height="14" rx="3" class="c-mask"/>
-          <text x="229" y="234" class="t-edge-security" font-size="10" font-weight="500" text-anchor="middle">JWT</text>
+          <rect x="213.7" y="224" width="30.6" height="14" rx="3" class="c-mask"/>
+          <text x="229" y="234" class="t-edge-security" font-size="12" font-weight="500" text-anchor="middle">JWT</text>
         </g>
 
 
@@ -673,52 +673,52 @@ html.jrem-frame[data-reader-rail="true"] .node-outline-list{max-height:245px;ove
 
         <!-- Boundary labels (foreground masks keep routes out of titles) -->
         <g data-graph-role="structural-frame-label" data-composition-frame-id="0" data-composition-frame-kind="region" data-composition-frame-label="Entrada">
-          <rect data-graph-role="structural-frame-label-mask" x="33" y="64" width="47.8" height="16" rx="3" class="c-mask"/>
-          <text data-boundary-label="" x="37" y="77" class="t-cloud" font-size="9" font-weight="600">Entrada</text>
+          <rect data-graph-role="structural-frame-label-mask" x="33" y="64" width="61.2" height="16" rx="3" class="c-mask"/>
+          <text data-boundary-label="" x="37" y="77" class="t-cloud" font-size="12" font-weight="600">Entrada</text>
         </g>
 
         <g data-graph-role="structural-frame-label" data-composition-frame-id="1" data-composition-frame-kind="region" data-composition-frame-label="Borde">
-          <rect data-graph-role="structural-frame-label-mask" x="253" y="64" width="37" height="16" rx="3" class="c-mask"/>
-          <text data-boundary-label="" x="257" y="77" class="t-cloud" font-size="9" font-weight="600">Borde</text>
+          <rect data-graph-role="structural-frame-label-mask" x="253" y="64" width="46.6" height="16" rx="3" class="c-mask"/>
+          <text data-boundary-label="" x="257" y="77" class="t-cloud" font-size="12" font-weight="600">Borde</text>
         </g>
 
         <g data-graph-role="structural-frame-label" data-composition-frame-id="2" data-composition-frame-kind="region" data-composition-frame-label="Servicios">
-          <rect data-graph-role="structural-frame-label-mask" x="473" y="64" width="58.6" height="16" rx="3" class="c-mask"/>
-          <text data-boundary-label="" x="477" y="77" class="t-cloud" font-size="9" font-weight="600">Servicios</text>
+          <rect data-graph-role="structural-frame-label-mask" x="473" y="64" width="75.9" height="16" rx="3" class="c-mask"/>
+          <text data-boundary-label="" x="477" y="77" class="t-cloud" font-size="12" font-weight="600">Servicios</text>
         </g>
 
         <g data-graph-role="structural-frame-label" data-composition-frame-id="3" data-composition-frame-kind="region" data-composition-frame-label="Datos">
-          <rect data-graph-role="structural-frame-label-mask" x="693" y="64" width="37" height="16" rx="3" class="c-mask"/>
-          <text data-boundary-label="" x="697" y="77" class="t-cloud" font-size="9" font-weight="600">Datos</text>
+          <rect data-graph-role="structural-frame-label-mask" x="693" y="64" width="46.6" height="16" rx="3" class="c-mask"/>
+          <text data-boundary-label="" x="697" y="77" class="t-cloud" font-size="12" font-weight="600">Datos</text>
         </g>
 
         <g data-graph-role="structural-frame-label" data-composition-frame-id="4" data-composition-frame-kind="region" data-composition-frame-label="Retorno">
-          <rect data-graph-role="structural-frame-label-mask" x="913" y="64" width="47.8" height="16" rx="3" class="c-mask"/>
-          <text data-boundary-label="" x="917" y="77" class="t-cloud" font-size="9" font-weight="600">Retorno</text>
+          <rect data-graph-role="structural-frame-label-mask" x="913" y="64" width="61.2" height="16" rx="3" class="c-mask"/>
+          <text data-boundary-label="" x="917" y="77" class="t-cloud" font-size="12" font-weight="600">Retorno</text>
         </g>
 
         <!-- Legend -->
         <g data-legend="" data-legend-bridge="">
-          <text x="40" y="509" class="t-primary" font-size="12" font-weight="650">Leyenda</text>
-          <g data-legend-semantic-kind="frontend" data-legend-kind="frontend" data-legend-label="Frontend" data-legend-x="40" data-legend-baseline="529" data-legend-width="93">
-            <rect x="40" y="520" width="16" height="10" rx="2.5" class="c-frontend" stroke-width="1"/>
-            <text x="62" y="529" class="t-muted" font-size="10" font-weight="500">Frontend</text>
+          <text x="30" y="449" class="t-primary" font-size="14" font-weight="650">Leyenda</text>
+          <g data-legend-semantic-kind="frontend" data-legend-kind="frontend" data-legend-label="Frontend" data-legend-x="126" data-legend-baseline="449" data-legend-width="93">
+            <rect x="126" y="439" width="16" height="10" rx="2.5" class="c-frontend" stroke-width="1"/>
+            <text x="147" y="449" class="t-muted" font-size="12.5" font-weight="500">Frontend</text>
           </g>
-          <g data-legend-semantic-kind="backend" data-legend-kind="backend" data-legend-label="Backend" data-legend-x="155" data-legend-baseline="529" data-legend-width="87">
-            <rect x="155" y="520" width="16" height="10" rx="2.5" class="c-backend" stroke-width="1"/>
-            <text x="177" y="529" class="t-muted" font-size="10" font-weight="500">Backend</text>
+          <g data-legend-semantic-kind="backend" data-legend-kind="backend" data-legend-label="Backend" data-legend-x="250" data-legend-baseline="449" data-legend-width="87">
+            <rect x="250" y="439" width="16" height="10" rx="2.5" class="c-backend" stroke-width="1"/>
+            <text x="271" y="449" class="t-muted" font-size="12.5" font-weight="500">Backend</text>
           </g>
-          <g data-legend-semantic-kind="database" data-legend-kind="database" data-legend-label="Base de datos" data-legend-x="264" data-legend-baseline="529" data-legend-width="124">
-            <rect x="264" y="520" width="16" height="10" rx="2.5" class="c-database" stroke-width="1"/>
-            <text x="286" y="529" class="t-muted" font-size="10" font-weight="500">Base de datos</text>
+          <g data-legend-semantic-kind="database" data-legend-kind="database" data-legend-label="Base de datos" data-legend-x="367" data-legend-baseline="449" data-legend-width="124">
+            <rect x="367" y="439" width="16" height="10" rx="2.5" class="c-database" stroke-width="1"/>
+            <text x="388" y="449" class="t-muted" font-size="12.5" font-weight="500">Base de datos</text>
           </g>
-          <g data-legend-semantic-kind="security" data-legend-kind="security" data-legend-label="Seguridad" data-legend-x="410" data-legend-baseline="529" data-legend-width="99">
-            <rect x="410" y="520" width="16" height="10" rx="2.5" class="c-security" stroke-width="1"/>
-            <text x="432" y="529" class="t-muted" font-size="10" font-weight="500">Seguridad</text>
+          <g data-legend-semantic-kind="security" data-legend-kind="security" data-legend-label="Seguridad" data-legend-x="529" data-legend-baseline="449" data-legend-width="99">
+            <rect x="529" y="439" width="16" height="10" rx="2.5" class="c-security" stroke-width="1"/>
+            <text x="550" y="449" class="t-muted" font-size="12.5" font-weight="500">Seguridad</text>
           </g>
-          <g data-legend-semantic-kind="external" data-legend-kind="external" data-legend-label="Externo" data-legend-x="531" data-legend-baseline="529" data-legend-width="87">
-            <rect x="531" y="520" width="16" height="10" rx="2.5" class="c-external" stroke-width="1"/>
-            <text x="553" y="529" class="t-muted" font-size="10" font-weight="500">Externo</text>
+          <g data-legend-semantic-kind="external" data-legend-kind="external" data-legend-label="Externo" data-legend-x="661" data-legend-baseline="449" data-legend-width="87">
+            <rect x="661" y="439" width="16" height="10" rx="2.5" class="c-external" stroke-width="1"/>
+            <text x="682" y="449" class="t-muted" font-size="12.5" font-weight="500">Externo</text>
           </g>
         </g>
       </svg>

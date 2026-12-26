@@ -217,6 +217,19 @@ html.in-stage header{visibility:hidden}
 }
 html:has(dialog[open]){overflow:hidden}
 dialog{overscroll-behavior:contain}
+/* Reserva el alto del visor para la arquitectura en pantallas de escritorio. */
+@media(min-width:1001px) and (max-height:900px){
+  #flujos{padding-top:7px;padding-inline:1.6%}
+  #flujos .archline>div{display:flex;gap:18px;align-items:center}
+  #flujos .archline small{margin:0}
+  #flujos .archline h2{font-size:clamp(22px,1.8vw,30px)}
+  #flujos .archline a{padding:6px 11px}
+  #flujos #tech{margin:7px 0}
+  #flujos footer{padding:4px 0}
+}
+@media(min-width:1001px) and (max-height:760px){
+  #flujos #tech button{padding-block:7px}
+}
 </style><body><canvas id="fx" aria-hidden="true"></canvas>
 <header><a href="./"><img src="d5a74ca803e9.webp" alt="JREM"></a><a class="back" href="./">Portal <span class="out-link" aria-hidden="true"></span></a></header>
 <main><section id="inicio" class="hero"><small>JREM &nbsp; / &nbsp; Datos y tecnología</small><h1>Dashboards <span>y analítica</span></h1><p>Explora datos, infraestructura, rendimiento, seguridad y analítica a través de paneles interactivos.</p><button id="contact-open" class="cta" type="button">Contáctanos</button><div id="gallery" aria-label="Galería de diseños"></div><div class="controls"><button id="prev" aria-label="Anterior">←</button><output id="count"></output><button id="next" aria-label="Siguiente">→</button><button id="play" aria-label="Pausar carrusel">Ⅱ</button></div></section>
